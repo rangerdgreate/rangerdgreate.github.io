@@ -118,14 +118,14 @@
 .portrait-ambient {
   position: absolute;
   z-index: -1;
-  inset: 6% -12% 8%;
+  inset: 0 -18% 4%;
   background: radial-gradient(
-    ellipse at 50% 42%,
-    rgba(240, 192, 90, 0.22),
-    rgba(70, 240, 210, 0.12) 48%,
-    transparent 74%
+    ellipse 52% 48% at 50% 42%,
+    rgba(240, 192, 90, 0.22) 0%,
+    rgba(70, 240, 210, 0.12) 42%,
+    rgba(70, 240, 210, 0.03) 64%,
+    transparent 82%
   );
-  filter: blur(28px);
   animation: portrait-light-enter 1.8s ease 0.55s both;
   pointer-events: none;
 }

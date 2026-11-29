@@ -4,7 +4,7 @@ import { Portrait } from '../components/Portrait'
 import { FantasyShrineStage } from '../components/FantasyShrineStage'
 import '../styles/portrait.css'
 
-export function Hero() {
+export function Hero({ entering }: { entering?: boolean }) {
   return (
     <section
       id="home"
@@ -66,7 +66,7 @@ export function Hero() {
             <span>Curious mind. Practical solutions.</span>
           </div>
         </div>
-        <FantasyShrineStage>
+        <FantasyShrineStage entering={entering}>
           <Portrait />
         </FantasyShrineStage>
       </div>

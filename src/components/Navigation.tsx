@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { ArrowUpRight, Menu, Volume2, VolumeX, X } from 'lucide-react'
 import { navigation } from '../data/profile'
+import { realmAudio } from '../utils/realmAudio'
 
 export function Navigation() {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('home')
+  const [audioOn, setAudioOn] = useState(false)
 
   useEffect(() => {
     const sections = navigation
@@ -15,7 +17,7 @@ export function Navigation() {
       frame = 0
       let current = 'home'
       for (const section of sections)
-        if (section.getBoundingClientRect().top <= 150) current = section.id
+        if (section.offsetTop - window.scrollY <= 150) current = section.id
       if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4)
         current = 'contact'
       setActive(current)
@@ -37,7 +39,15 @@ export function Navigation() {
     const resize = () => {
       if (desktop.matches) setOpen(false)
     }
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const onReducedMotion = () => {
+      if (reducedMotion.matches) {
+        realmAudio.disable()
+        setAudioOn(false)
+      }
+    }
     desktop.addEventListener('change', resize)
+    reducedMotion.addEventListener('change', onReducedMotion)
     window.addEventListener('keydown', close)
     return () => {
       window.cancelAnimationFrame(frame)
@@ -45,6 +55,8 @@ export function Navigation() {
       window.removeEventListener('resize', onScroll)
       window.removeEventListener('keydown', close)
       desktop.removeEventListener('change', resize)
+      reducedMotion.removeEventListener('change', onReducedMotion)
+      realmAudio.disable()
     }
   }, [])
 
@@ -97,9 +109,20 @@ export function Navigation() {
             </a>
           ))}
         </nav>
-        <a href="#contact" className="nav-cta">
-          Let’s connect <ArrowUpRight size={15} />
-        </a>
+        <div className="nav-actions">
+          <button
+            type="button"
+            className={`icon-button audio-rune-toggle ${audioOn ? 'is-active' : ''}`}
+            aria-pressed={audioOn}
+            aria-label="Toggle ambient realm audio"
+            onClick={() => setAudioOn(realmAudio.toggle())}
+          >
+            {audioOn ? <Volume2 size={16} /> : <VolumeX size={16} />}
+          </button>
+          <a href="#contact" className="nav-cta">
+            Let’s connect <ArrowUpRight size={15} />
+          </a>
+        </div>
       </div>
     </header>
   )

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { ArrowUp, ArrowUpRight, Github } from 'lucide-react'
 import { Navigation } from './components/Navigation'
 import { ProjectDialog } from './components/ProjectDialog'
+import { RealmBootIntro } from './components/RealmBootIntro'
+import { RealmDepthMinimap } from './components/RealmDepthMinimap'
 import { StarfieldWarpCanvas } from './components/StarfieldWarpCanvas'
 import { useRealmCameraFlight } from './hooks/useRealmCameraFlight'
 import { Hero } from './sections/Hero'
@@ -16,7 +18,14 @@ import type { Project } from './data/projects'
 
 export default function App() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+  const [cameraEntering, setCameraEntering] = useState(false)
   useRealmCameraFlight()
+
+  useEffect(() => {
+    if (!cameraEntering) return
+    const timer = window.setTimeout(() => setCameraEntering(false), 950)
+    return () => window.clearTimeout(timer)
+  }, [cameraEntering])
 
   useEffect(() => {
     if (
@@ -40,13 +49,15 @@ export default function App() {
 
   return (
     <>
+      <RealmBootIntro onOpening={() => setCameraEntering(true)} />
       <StarfieldWarpCanvas />
+      <RealmDepthMinimap />
       <a href="#main" className="skip-link">
         Skip to content
       </a>
       <Navigation />
       <main id="main">
-        <Hero />
+        <Hero entering={cameraEntering} />
         <About />
         <Skills />
         <Projects onOpen={setSelectedProject} />

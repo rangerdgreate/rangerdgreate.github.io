@@ -96,8 +96,9 @@ body {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: clamp(64px, 8vw, 138px);
-  opacity: 0.85;
+  width: clamp(82px, 9.5vw, 168px);
+  opacity: 0.92;
+  transform: translate3d(0, 0, 200px);
   will-change: transform, opacity;
 }
 
@@ -114,6 +115,254 @@ body {
 .fg-silhouette--right {
   right: 0;
   transform-origin: right center;
+}
+
+/* Arcane Sanctum Gate Unsealing Boot Intro */
+.sanctum-boot-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.sanctum-boot-overlay.is-splitting {
+  pointer-events: none;
+}
+
+.sanctum-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.2%;
+  transition: transform 0.85s cubic-bezier(0.77, 0, 0.175, 1);
+  will-change: transform;
+}
+
+.sanctum-door--left {
+  left: 0;
+  background: linear-gradient(90deg, #04060E 0%, #081120 100%);
+  border-right: 1px solid rgba(240, 192, 90, 0.36);
+}
+
+.sanctum-door--right {
+  right: 0;
+  background: linear-gradient(270deg, #04060E 0%, #081120 100%);
+  border-left: 1px solid rgba(240, 192, 90, 0.36);
+}
+
+.sanctum-door-filigree {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sanctum-boot-overlay.is-splitting .sanctum-door--left {
+  transform: translateX(-103%);
+}
+
+.sanctum-boot-overlay.is-splitting .sanctum-door--right {
+  transform: translateX(103%);
+}
+
+.sanctum-center-seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1.5px;
+  transform: translateX(-50%);
+  background: rgba(240, 192, 90, 0.65);
+  box-shadow:
+    0 0 18px rgba(240, 192, 90, 0.65),
+    0 0 36px rgba(70, 240, 210, 0.35);
+  transition: opacity 0.32s ease;
+}
+
+.sanctum-boot-overlay.is-splitting .sanctum-center-seam {
+  opacity: 0;
+}
+
+.sanctum-seal-cluster {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease;
+}
+
+.sanctum-boot-overlay.is-splitting .sanctum-seal-cluster {
+  transform: scale(1.3);
+  opacity: 0;
+}
+
+.sanctum-seal-ring-wrap {
+  position: relative;
+  width: 208px;
+  height: 208px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, #091325 0%, #050914 70%, transparent 100%);
+}
+
+.sanctum-seal-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sanctum-aqua-star {
+  position: absolute;
+  width: 118px;
+  height: 118px;
+  animation: halo-spin-ccw 14s linear infinite;
+}
+
+.sanctum-percent {
+  position: relative;
+  z-index: 1;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #070E1C;
+  border: 1px solid rgba(240, 192, 90, 0.35);
+  font: 600 18px/1.2 var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+  color: var(--gold);
+}
+
+.sanctum-status-phase {
+  margin: 0;
+  padding: 7px 16px;
+  background: #070E1C;
+  border: 1px solid rgba(240, 192, 90, 0.38);
+  border-radius: 999px;
+  font: 500 11px/1.4 var(--mono);
+  letter-spacing: 1.8px;
+  color: var(--text);
+}
+
+.sanctum-skip-btn {
+  position: absolute;
+  right: 28px;
+  bottom: 28px;
+  z-index: 3;
+  padding: 9px 16px;
+  background: #0B1424;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  font: 500 11px/1.3 var(--mono);
+  letter-spacing: 1.5px;
+  color: var(--gold);
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    opacity 0.3s;
+}
+
+.sanctum-skip-btn:hover {
+  background: #101D33;
+  border-color: var(--aqua);
+  color: var(--text);
+}
+
+.sanctum-boot-overlay.is-splitting .sanctum-skip-btn {
+  opacity: 0;
+}
+
+/* Atmospheric #060D1B Night-Fog Emergence Veil */
+.realm-fog-veil {
+  position: absolute;
+  inset: 0;
+  background: #060D1B;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* Compact Z-Depth Minimap / Jump Indicator (wide desktop outer rail) */
+.realm-minimap {
+  position: fixed;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 10px 8px;
+  background: #0B1424;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
+}
+
+.minimap-header {
+  font: 500 8.5px/1.2 var(--mono);
+  letter-spacing: 1.4px;
+  text-align: center;
+  color: var(--gold);
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(240, 192, 90, 0.22);
+}
+
+.minimap-track {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.minimap-node {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: #0B1424;
+  border: 1px solid transparent;
+  font: 500 10px/1.2 var(--mono);
+  color: var(--muted);
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    color 0.2s;
+}
+
+.minimap-node:hover {
+  background: #101D33;
+  color: var(--text);
+  border-color: rgba(240, 192, 90, 0.32);
+}
+
+.minimap-node.is-active {
+  background: #101D33;
+  border-color: var(--gold);
+  color: var(--text);
+}
+
+.minimap-code {
+  min-width: 18px;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.minimap-node.is-active .minimap-code {
+  color: var(--aqua);
+}
+
+.minimap-label {
+  font-size: 9.5px;
+  letter-spacing: 0.3px;
 }
 
 a {
@@ -602,6 +851,19 @@ main {
   box-shadow: 0 0 10px rgba(240, 192, 90, 0.65);
 }
 
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.audio-rune-toggle.is-active {
+  color: var(--aqua);
+  border-color: var(--aqua);
+  background: #091B29;
+  box-shadow: 0 0 14px rgba(70, 240, 210, 0.24);
+}
+
 .nav-cta {
   font: 650 12px var(--display);
   letter-spacing: 0.3px;
@@ -757,7 +1019,7 @@ main {
   background: var(--border);
 }
 
-/* 5-Layer preserve-3d Floating Sky-Shrine Diorama */
+/* 7-Layer preserve-3d Floating Sky-Shrine Diorama */
 .shrine-stage-wrapper {
   position: relative;
   display: flex;
@@ -771,6 +1033,10 @@ main {
   width: min(100%, 450px);
   padding: 28px 0 48px;
   transform-style: preserve-3d;
+}
+
+.shrine-stage-wrapper.is-camera-gliding .shrine-diorama {
+  animation: shrine-camera-glide 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .shrine-layer {
@@ -789,17 +1055,17 @@ main {
 
 .shrine-eclipse-glow {
   position: absolute;
-  width: 82%;
+  width: 88%;
   aspect-ratio: 1;
-  top: 7%;
+  top: 4%;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(240, 192, 90, 0.24) 0%,
-    rgba(70, 240, 210, 0.14) 42%,
-    rgba(11, 20, 36, 0) 72%
+    rgba(240, 192, 90, 0.25) 0%,
+    rgba(70, 240, 210, 0.14) 38%,
+    rgba(11, 20, 36, 0.04) 62%,
+    rgba(11, 20, 36, 0) 76%
   );
-  filter: blur(18px);
 }
 
 .shrine-stone-arch {
@@ -843,6 +1109,45 @@ main {
   filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.72));
 }
 
+/* Z = -20px: Cursor "Torchlight" Directional Gold/Aqua Rim-Light Aura (zero blur filter) */
+.shrine-z-torchlight {
+  position: absolute;
+  width: 78%;
+  aspect-ratio: 1;
+  top: 12%;
+  left: 11%;
+  border-radius: 50%;
+  transform: translateZ(-20px);
+  pointer-events: none;
+  will-change: transform;
+  background: radial-gradient(
+    circle,
+    rgba(240, 192, 90, 0.34) 0%,
+    rgba(70, 240, 210, 0.2) 34%,
+    rgba(70, 240, 210, 0.05) 56%,
+    rgba(5, 8, 17, 0) 74%
+  );
+}
+
+/* Z = -15px: Opposite-Shifting Dark Ground Contact Shadow Oval on Stone Altar */
+.shrine-z-shadow {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 84px;
+  height: 36px;
+  border-radius: 50%;
+  transform: translateZ(-15px);
+  pointer-events: none;
+  will-change: transform;
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    rgba(2, 4, 10, 0.9) 0%,
+    rgba(4, 7, 16, 0.56) 52%,
+    rgba(5, 8, 17, 0) 100%
+  );
+}
+
 /* Z = 0px: Frameless Main Character Portrait */
 .shrine-z-character {
   position: relative;
@@ -850,13 +1155,13 @@ main {
   z-index: 2;
 }
 
-/* Z = +60px: Drifting Volumetric Shrine Mist overlapping lower portrait */
+/* Z = +60px: Drifting Volumetric Shrine Mist overlapping lower portrait (soft radial gradients, zero blur filter) */
 .shrine-z-mist {
   position: absolute;
-  left: -8%;
-  right: -8%;
-  bottom: 34px;
-  height: 135px;
+  left: -10%;
+  right: -10%;
+  bottom: 30px;
+  height: 145px;
   transform: translateZ(60px) scale(0.95);
   pointer-events: none;
   overflow: hidden;
@@ -865,27 +1170,28 @@ main {
 
 .shrine-mist {
   position: absolute;
-  inset: 10px -14%;
+  inset: 0 -16%;
   border-radius: 50%;
-  filter: blur(16px);
 }
 
 .shrine-mist--one {
   background: radial-gradient(
-    ellipse 60% 48% at 45% 68%,
-    rgba(70, 240, 210, 0.22),
-    rgba(16, 29, 51, 0.45) 55%,
-    transparent 80%
+    ellipse 52% 44% at 44% 66%,
+    rgba(70, 240, 210, 0.22) 0%,
+    rgba(16, 29, 51, 0.44) 44%,
+    rgba(11, 20, 36, 0.14) 68%,
+    rgba(5, 8, 17, 0) 88%
   );
   animation: mist-drift-left 9s ease-in-out infinite alternate;
 }
 
 .shrine-mist--two {
   background: radial-gradient(
-    ellipse 58% 44% at 58% 74%,
-    rgba(240, 192, 90, 0.18),
-    rgba(11, 20, 36, 0.4) 55%,
-    transparent 82%
+    ellipse 50% 42% at 58% 72%,
+    rgba(240, 192, 90, 0.18) 0%,
+    rgba(11, 20, 36, 0.4) 45%,
+    rgba(11, 20, 36, 0.12) 68%,
+    rgba(5, 8, 17, 0) 88%
   );
   animation: mist-drift-right 11s ease-in-out infinite alternate;
 }
@@ -2363,6 +2669,15 @@ main {
   padding-top: 18px;
 }
 
+@keyframes shrine-camera-glide {
+  from {
+    transform: translate3d(0, 14px, -95px) scale(0.95);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
 /* Compositor-Safe Keyframes (transform & opacity ONLY) */
 @keyframes halo-spin-cw {
   from {
@@ -2448,6 +2763,12 @@ main {
   }
 }
 
+@media (max-width: 1340px) {
+  .realm-minimap {
+    display: none;
+  }
+}
+
 @media (max-width: 1199px) {
   .container {
     width: calc(100% - 80px);
@@ -2497,10 +2818,9 @@ main {
   }
   .menu-toggle {
     display: inline-flex;
-    margin-left: auto;
     order: 3;
   }
-  .nav-cta {
+  .nav-actions {
     margin-left: auto;
   }
   .main-nav {
@@ -2606,6 +2926,16 @@ main {
     bottom: 62px;
     transform: none;
   }
+  .shrine-z-torchlight,
+  .shrine-z-shadow {
+    transform: none !important;
+  }
+  .shrine-z-shadow {
+    bottom: 112px;
+  }
+  .realm-fog-veil {
+    display: none;
+  }
   .shrine-z-character {
     transform: none;
   }
@@ -2663,9 +2993,27 @@ main {
     height: 30px;
     font-size: 18px;
   }
+  .nav-actions {
+    gap: 8px;
+  }
   .nav-cta {
     padding: 8px 11px;
     font-size: 10.5px;
+  }
+  .sanctum-seal-ring-wrap {
+    width: 176px;
+    height: 176px;
+  }
+  .sanctum-status-phase {
+    font-size: 10px;
+    letter-spacing: 1.3px;
+    padding: 6px 13px;
+  }
+  .sanctum-skip-btn {
+    right: 16px;
+    bottom: 18px;
+    padding: 8px 13px;
+    font-size: 10px;
   }
   .menu-toggle {
     margin-left: 0;
@@ -2799,7 +3147,7 @@ main {
     display: none;
   }
   .menu-toggle {
-    margin-left: auto;
+    margin-left: 0;
   }
   .hero-buttons {
     gap: 9px;
@@ -2829,6 +3177,8 @@ main {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+  .sanctum-boot-overlay,
+  .realm-fog-veil,
   .corridor-arches-stage,
   .foreground-silhouettes-stage {
     display: none !important;
@@ -2836,6 +3186,8 @@ main {
   .shrine-diorama,
   .shrine-z-back,
   .shrine-z-pedestal,
+  .shrine-z-torchlight,
+  .shrine-z-shadow,
   .shrine-z-character,
   .shrine-z-mist,
   .shrine-z-waystones,
@@ -2865,6 +3217,9 @@ main {
     color: #111 !important;
     font-family: Arial, sans-serif;
   }
+  .sanctum-boot-overlay,
+  .realm-minimap,
+  .realm-fog-veil,
   .world-flight-backdrop,
   .site-header,
   .skip-link,

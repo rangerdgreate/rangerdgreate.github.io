@@ -14,8 +14,8 @@ const COLORS = ['#F0C05A', '#46F0D2', '#F7F1E3', '#FF7E55']
 
 export function StarfieldWarpCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const leftCliffRef = useRef<HTMLDivElement>(null)
-  const rightCliffRef = useRef<HTMLDivElement>(null)
+  const leftDofRef = useRef<HTMLDivElement>(null)
+  const rightDofRef = useRef<HTMLDivElement>(null)
   const archRefs = useRef<(HTMLDivElement | null)[]>([])
 
   useEffect(() => {
@@ -31,7 +31,7 @@ export function StarfieldWarpCanvas() {
     let height = window.innerHeight
     let dpr = Math.min(window.devicePixelRatio || 1, 2)
 
-    const motes: Mote[] = Array.from({ length: 72 }, (_, i) => ({
+    const motes: Mote[] = Array.from({ length: 76 }, (_, i) => ({
       x: (((i * 137.5) % 100) / 100 - 0.5) * 2,
       y: (((i * 293.7) % 100) / 100 - 0.5) * 2,
       z: ((i * 61.3) % 100) / 100,
@@ -62,7 +62,7 @@ export function StarfieldWarpCanvas() {
         const sy = cy + (m.y * height * 0.58) / depth
         if (sx < -40 || sx > width + 40 || sy < -40 || sy > height + 40) continue
 
-        const radius = Math.max(0.7, (m.size * (1.25 - m.z * 0.65)))
+        const radius = Math.max(0.7, m.size * (1.25 - m.z * 0.65))
         ctx.globalAlpha = m.alpha * (1 - m.z * 0.45)
 
         if (absWarp > 1.2) {
@@ -86,13 +86,13 @@ export function StarfieldWarpCanvas() {
     }
 
     const resetFlightDecor = () => {
-      if (leftCliffRef.current) {
-        leftCliffRef.current.style.transform = ''
-        leftCliffRef.current.style.opacity = ''
+      if (leftDofRef.current) {
+        leftDofRef.current.style.transform = ''
+        leftDofRef.current.style.opacity = ''
       }
-      if (rightCliffRef.current) {
-        rightCliffRef.current.style.transform = ''
-        rightCliffRef.current.style.opacity = ''
+      if (rightDofRef.current) {
+        rightDofRef.current.style.transform = ''
+        rightDofRef.current.style.opacity = ''
       }
       for (const arch of archRefs.current) {
         if (arch) {
@@ -146,16 +146,17 @@ export function StarfieldWarpCanvas() {
 
         drawFrame(velocity)
 
-        // Foreground cliff/torii silhouettes part outward & fly past camera lens
-        const cliffProgress = Math.min(Math.max(smoothScroll / 620, 0), 1)
-        const cliffOpacity = String(Math.max(0, 1 - cliffProgress * 1.15))
-        if (leftCliffRef.current) {
-          leftCliffRef.current.style.transform = `translate3d(${-cliffProgress * 260}px, ${cliffProgress * 36}px, ${cliffProgress * 310}px) scale(${1 + cliffProgress * 0.28})`
-          leftCliffRef.current.style.opacity = cliffOpacity
+        // Z = +200px Pre-softened foreground cliff/petal DoF silhouettes part outward & rush past lens
+        const dofProgress = Math.min(Math.max(smoothScroll / 580, 0), 1)
+        const dofOpacity = String(Math.max(0, 1 - dofProgress * 1.12))
+        const zDepth = 200 + dofProgress * 260
+        if (leftDofRef.current) {
+          leftDofRef.current.style.transform = `translate3d(${(-dofProgress * 280).toFixed(1)}px, ${(dofProgress * 32).toFixed(1)}px, ${zDepth.toFixed(1)}px)`
+          leftDofRef.current.style.opacity = dofOpacity
         }
-        if (rightCliffRef.current) {
-          rightCliffRef.current.style.transform = `translate3d(${cliffProgress * 260}px, ${cliffProgress * 36}px, ${cliffProgress * 310}px) scale(${1 + cliffProgress * 0.28})`
-          rightCliffRef.current.style.opacity = cliffOpacity
+        if (rightDofRef.current) {
+          rightDofRef.current.style.transform = `translate3d(${(dofProgress * 280).toFixed(1)}px, ${(dofProgress * 32).toFixed(1)}px, ${zDepth.toFixed(1)}px)`
+          rightDofRef.current.style.opacity = dofOpacity
         }
 
         // Repeating 3D stone sanctuary corridor arches flying past along Z
@@ -168,7 +169,6 @@ export function StarfieldWarpCanvas() {
             return
           }
           const phase = ((baseTravel + idx * (cycleSpan / 3)) % cycleSpan) / cycleSpan
-          // phase 0 = far (-1200px), phase 1 = past camera (+260px)
           const z = -1200 + phase * 1460
           const fadeIn = Math.min(phase * 3.2, 1)
           const fadeOut = Math.min((1 - phase) * 4.2, 1)
@@ -235,32 +235,65 @@ export function StarfieldWarpCanvas() {
         ))}
       </div>
 
-      {/* Foreground Craggy Cliff & Sanctuary Torii Silhouettes */}
+      {/* Z = +200px Pre-Softened Foreground Cliff & Petal Depth-of-Field Silhouettes (Soft SVG Gradients, ZERO CSS filter:blur()) */}
       <div className="foreground-silhouettes-stage">
-        <div ref={leftCliffRef} className="fg-silhouette fg-silhouette--left">
-          <svg viewBox="0 0 220 900" fill="none" preserveAspectRatio="none">
+        <div ref={leftDofRef} className="fg-silhouette fg-silhouette--left">
+          <svg viewBox="0 0 240 900" fill="none" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="dofCliffLeft" x1="0" y1="0" x2="210" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#03060E" stopOpacity="0.96" />
+                <stop offset="56%" stopColor="#050A17" stopOpacity="0.72" />
+                <stop offset="84%" stopColor="#0B1528" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#0B1528" stopOpacity="0" />
+              </linearGradient>
+              <radialGradient id="dofPetalGoldL" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#F0C05A" stopOpacity="0.45" />
+                <stop offset="55%" stopColor="#F0C05A" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#F0C05A" stopOpacity="0" />
+              </radialGradient>
+              <radialGradient id="dofPetalAquaL" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#46F0D2" stopOpacity="0.38" />
+                <stop offset="55%" stopColor="#46F0D2" stopOpacity="0.14" />
+                <stop offset="100%" stopColor="#46F0D2" stopOpacity="0" />
+              </radialGradient>
+            </defs>
             <path
-              d="M0 0 H148 L128 42 H98 V295 L134 360 L108 520 L156 675 L192 900 H0 Z"
-              fill="#03060E"
+              d="M0 0 H168 L142 56 H108 V292 L148 364 L118 524 L172 680 L212 900 H0 Z"
+              fill="url(#dofCliffLeft)"
             />
-            <path
-              d="M148 0 L128 42 H98 V295 L134 360 L108 520 L156 675 L192 900"
-              stroke="rgba(240,192,90,0.24)"
-              strokeWidth="1.5"
-            />
+            <ellipse cx="148" cy="186" rx="28" ry="14" transform="rotate(-28 148 186)" fill="url(#dofPetalGoldL)" />
+            <ellipse cx="122" cy="458" rx="22" ry="11" transform="rotate(22 122 458)" fill="url(#dofPetalAquaL)" />
+            <ellipse cx="166" cy="712" rx="30" ry="15" transform="rotate(-18 166 712)" fill="url(#dofPetalGoldL)" />
           </svg>
         </div>
-        <div ref={rightCliffRef} className="fg-silhouette fg-silhouette--right">
-          <svg viewBox="0 0 220 900" fill="none" preserveAspectRatio="none">
+
+        <div ref={rightDofRef} className="fg-silhouette fg-silhouette--right">
+          <svg viewBox="0 0 240 900" fill="none" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="dofCliffRight" x1="240" y1="0" x2="30" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#03060E" stopOpacity="0.96" />
+                <stop offset="56%" stopColor="#050A17" stopOpacity="0.72" />
+                <stop offset="84%" stopColor="#0B1528" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#0B1528" stopOpacity="0" />
+              </linearGradient>
+              <radialGradient id="dofPetalGoldR" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#F0C05A" stopOpacity="0.42" />
+                <stop offset="55%" stopColor="#F0C05A" stopOpacity="0.15" />
+                <stop offset="100%" stopColor="#F0C05A" stopOpacity="0" />
+              </radialGradient>
+              <radialGradient id="dofPetalAquaR" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#46F0D2" stopOpacity="0.4" />
+                <stop offset="55%" stopColor="#46F0D2" stopOpacity="0.14" />
+                <stop offset="100%" stopColor="#46F0D2" stopOpacity="0" />
+              </radialGradient>
+            </defs>
             <path
-              d="M220 0 H72 L92 42 H122 V295 L86 360 L112 520 L64 675 L28 900 H220 Z"
-              fill="#03060E"
+              d="M240 0 H72 L98 56 H132 V292 L92 364 L122 524 L68 680 L28 900 H240 Z"
+              fill="url(#dofCliffRight)"
             />
-            <path
-              d="M72 0 L92 42 H122 V295 L86 360 L112 520 L64 675 L28 900"
-              stroke="rgba(70,240,210,0.22)"
-              strokeWidth="1.5"
-            />
+            <ellipse cx="94" cy="224" rx="26" ry="13" transform="rotate(26 94 224)" fill="url(#dofPetalAquaR)" />
+            <ellipse cx="116" cy="512" rx="24" ry="12" transform="rotate(-24 116 512)" fill="url(#dofPetalGoldR)" />
+            <ellipse cx="78" cy="748" rx="28" ry="14" transform="rotate(16 78 748)" fill="url(#dofPetalAquaR)" />
           </svg>
         </div>
       </div>
