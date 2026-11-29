@@ -3,6 +3,8 @@ import { SectionHeading } from '../components/SectionHeading'
 import { skillGroups } from '../data/profile'
 
 const icons = { code: Braces, security: Network, database: Database, virtualization: Server }
+const SIGILS = ['I', 'II', 'III', 'IV']
+
 export function Skills() {
   return (
     <section
@@ -31,7 +33,7 @@ export function Skills() {
                     <Icon size={21} strokeWidth={1.6} />
                   </div>
                   <span className="skill-module-id" aria-hidden="true">
-                    MOD // 0{idx + 1}
+                    ✧ SIGIL {SIGILS[idx] ?? idx + 1}
                   </span>
                 </div>
                 <h3>{group.title}</h3>

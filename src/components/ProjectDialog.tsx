@@ -3,6 +3,8 @@ import { ArrowUpRight, Check, LockKeyhole, X } from 'lucide-react'
 import { projects } from '../data/projects'
 import type { Project } from '../data/projects'
 
+const ROMAN = ['I', 'II', 'III', 'IV']
+
 export function ProjectDialog({
   project,
   onClose,
@@ -27,7 +29,7 @@ export function ProjectDialog({
     }
   }, [project])
 
-  const caseNumber = project ? String(projects.indexOf(project) + 1).padStart(2, '0') : '00'
+  const tomeNum = project ? ROMAN[projects.indexOf(project)] ?? 'I' : 'I'
 
   return (
     <dialog
@@ -46,7 +48,7 @@ export function ProjectDialog({
         <div className="dialog-inner">
           <div className="dialog-top">
             <span className="eyebrow">
-              <span>// CASE {caseNumber} —</span> Project overview
+              <span>❖ TOME {tomeNum} —</span> Project overview
             </span>
             <button
               className="icon-button"

@@ -1,4 +1,4 @@
-import { ArrowDownToLine, ArrowUpRight, FileText, Printer } from 'lucide-react'
+import { ArrowDownToLine, ArrowUpRight, Printer, ScrollText } from 'lucide-react'
 import { SectionHeading } from '../components/SectionHeading'
 import { profile } from '../data/profile'
 
@@ -33,12 +33,12 @@ export function Resume() {
             </>
           )}
         </div>
-        <article className="resume-paper" data-reveal>
+        <article className="resume-paper guild-scroll" data-reveal>
           <div className="resume-paper-top">
             <span className="eyebrow">
-              <span>// DOC —</span> Resume summary
+              <span>❖ GUILD SCROLL —</span> Resume summary
             </span>
-            <FileText size={20} />
+            <ScrollText size={20} />
           </div>
           <h3 id="resume-title">{profile.name}</h3>
           <p className="resume-role">Fourth-Year IT Student · Computer Security Major</p>

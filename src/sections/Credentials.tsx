@@ -24,8 +24,8 @@ export function Credentials() {
           {credentials.map((credential) => (
             <article key={credential.code} className="credential-card" data-reveal>
               <div className="credential-card-top">
-                <span className="issuer-label">ORACLE</span>
-                <span className="credential-index">ACCESS // {credential.code}</span>
+                <span className="issuer-label">✵ ORACLE</span>
+                <span className="credential-index">ROYAL SEAL · {credential.code}</span>
               </div>
               <div className="credential-art">
                 {credential.image ? (
@@ -38,7 +38,7 @@ export function Credentials() {
                   />
                 ) : (
                   <div className="credential-icon">
-                    <Award size={31} strokeWidth={1.4} />
+                    <Award size={30} strokeWidth={1.4} />
                   </div>
                 )}
                 <div>

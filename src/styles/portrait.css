@@ -1,49 +1,63 @@
-/* Scoped to the portrait hero in SOC / Threat Map theme. */
+/* Frameless 3D Main Character Portrait & Floating Sky-Shrine Hero */
 .hero--portrait {
   background:
-    radial-gradient(ellipse at 76% 44%, rgba(0, 229, 255, 0.08), transparent 56%),
-    radial-gradient(ellipse at 18% 20%, rgba(0, 229, 255, 0.04), transparent 48%);
+    radial-gradient(ellipse 56% 52% at 74% 44%, rgba(240, 192, 90, 0.1), rgba(70, 240, 210, 0.06) 44%, transparent 74%),
+    radial-gradient(ellipse 45% 42% at 22% 28%, rgba(70, 240, 210, 0.05), transparent 68%);
 }
+
 .hero--portrait .hero-layout {
-  grid-template-columns: 1.15fr 1fr;
-  gap: clamp(36px, 5vw, 80px);
-  padding-top: 56px;
-  padding-bottom: 56px;
+  grid-template-columns: 1.08fr 1fr;
+  gap: clamp(32px, 4.5vw, 72px);
+  padding-top: 52px;
+  padding-bottom: 58px;
 }
+
 .hero--portrait .hero-hello {
-  font: 500 18px/1.5 var(--mono);
-  letter-spacing: 0.4px;
+  font: 500 18px/1.5 var(--serif);
+  font-style: italic;
+  letter-spacing: 0.5px;
   text-transform: none;
-  color: var(--cyan);
+  color: var(--gold);
   margin: 22px 0 10px;
 }
+
 .hero--portrait h1 {
+  font-family: var(--serif);
   font-size: clamp(42px, 4.5vw, 64px);
-  line-height: 1.14;
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.8px;
 }
+
 .hero--portrait h1 .hero-name-line {
   display: block;
   overflow: hidden;
   padding-bottom: 0.08em;
   margin-bottom: -0.08em;
-  color: #b8e4f0;
+  color: #EDE3CC;
 }
+
 .hero--portrait h1 .hero-name-line:first-child {
   color: var(--text);
 }
+
 .hero-name-reveal {
   display: block;
   animation: hero-name-enter 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
 }
+
 .hero-name-line:nth-child(2) .hero-name-reveal {
   animation-delay: 0.24s;
 }
+
 .hero--portrait .hero-headline {
   font-size: 12px;
 }
+
 .hero--portrait .hero-description {
-  max-width: 490px;
+  max-width: 495px;
 }
+
 .hero--portrait
   .hero-copy
   > :is(
@@ -53,11 +67,11 @@
     .hero-mantra,
     .hero-description,
     .hero-buttons,
-    .hero-social,
-    .live-feed
+    .hero-social
   ) {
   animation: hero-content-enter 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+
 .hero--portrait .hero-copy > .availability {
   animation-delay: 0.05s;
 }
@@ -79,97 +93,102 @@
 .hero--portrait .hero-copy > .hero-social {
   animation-delay: 0.82s;
 }
-.hero--portrait .hero-copy > .live-feed {
-  animation-delay: 0.9s;
-}
 .hero--portrait .hero-copy > :focus-within {
   animation: none;
 }
 
+/* FRAMELESS 3D MAIN CHARACTER — zero box, zero border, zero card shadow */
 .portrait-composition {
   --portrait-rotate-x: 0deg;
   --portrait-rotate-y: 0deg;
   --portrait-scroll: 0px;
   --portrait-light-x: 50%;
   --portrait-light-y: 50%;
-  width: min(100%, 430px);
-  margin: 0 0 0 auto;
+  width: min(100%, 420px);
+  margin: 0 auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
   position: relative;
   z-index: 2;
   isolation: isolate;
-  padding: 26px 0 0;
 }
+
 .portrait-ambient {
   position: absolute;
   z-index: -1;
-  inset: 4% -16% 0;
+  inset: 6% -12% 8%;
   background: radial-gradient(
-    ellipse at 65% 45%,
-    rgba(0, 229, 255, 0.2),
-    rgba(6, 17, 27, 0.5) 52%,
+    ellipse at 50% 42%,
+    rgba(240, 192, 90, 0.22),
+    rgba(70, 240, 210, 0.12) 48%,
     transparent 74%
   );
-  filter: blur(26px);
+  filter: blur(28px);
   animation: portrait-light-enter 1.8s ease 0.55s both;
   pointer-events: none;
 }
+
 .portrait-index {
   position: absolute;
-  top: 0;
-  left: 0;
-  font: 500 10px/1.5 var(--mono);
-  color: var(--cyan);
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 3px 10px;
+  background: #0B1424;
+  border: 1px solid rgba(240, 192, 90, 0.35);
+  border-radius: 999px;
+  font: 500 9px/1.4 var(--mono);
+  color: var(--gold);
   letter-spacing: 2px;
-  animation: hero-content-enter 1s ease 0.85s both;
+  z-index: 4;
 }
+
 .portrait-parallax {
   transform: translate3d(0, var(--portrait-scroll), 0);
 }
+
+/* Completely frameless 3D character tilt with golden + spirit-aqua rim-light drop-shadow */
 .portrait-tilt {
   position: relative;
-  border-radius: 4px;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
   transform: perspective(1200px) rotateX(var(--portrait-rotate-x)) rotateY(var(--portrait-rotate-y));
-  box-shadow:
-    0 24px 70px rgba(0, 0, 0, 0.78),
-    0 0 0 1px rgba(0, 229, 255, 0.36),
-    0 0 32px rgba(0, 229, 255, 0.1);
-  background: var(--panel);
+  filter:
+    drop-shadow(0 -8px 24px rgba(240, 192, 90, 0.28))
+    drop-shadow(0 10px 28px rgba(70, 240, 210, 0.2));
 }
-.portrait-tilt::before,
-.portrait-tilt::after {
-  content: '';
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  border-color: var(--cyan);
-  border-style: solid;
-  pointer-events: none;
-  z-index: 3;
-}
-.portrait-tilt::before {
-  top: -4px;
-  left: -4px;
-  border-width: 2px 0 0 2px;
-}
-.portrait-tilt::after {
-  bottom: -4px;
-  right: -4px;
-  border-width: 0 2px 2px 0;
-}
+
 .portrait-reveal {
-  border-radius: inherit;
+  border-radius: 0;
   overflow: hidden;
   opacity: 0;
-  clip-path: inset(0 0 100% 0 round 4px);
+  background: transparent;
 }
+
 .portrait-composition[data-loaded='true'] .portrait-reveal {
-  animation: portrait-mask-enter 1.45s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+  animation: portrait-mask-enter 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
 }
+
+/* Seamless bottom mist alpha-feather + soft radial edge feathering so studio rectangle melts into open shrine air */
 .portrait-picture {
   display: block;
   aspect-ratio: 1122 / 1402;
   overflow: hidden;
+  -webkit-mask-image:
+    linear-gradient(to bottom, #000 0%, #000 75%, rgba(0, 0, 0, 0.52) 87%, transparent 99%),
+    radial-gradient(ellipse 56% 54% at 50% 47%, #000 58%, rgba(0, 0, 0, 0.8) 73%, rgba(0, 0, 0, 0.22) 88%, transparent 99%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, #000 0%, #000 75%, rgba(0, 0, 0, 0.52) 87%, transparent 99%),
+    radial-gradient(ellipse 56% 54% at 50% 47%, #000 58%, rgba(0, 0, 0, 0.8) 73%, rgba(0, 0, 0, 0.22) 88%, transparent 99%);
+  mask-composite: intersect;
 }
+
 .portrait-picture img {
   display: block;
   width: 100%;
@@ -177,70 +196,56 @@
   aspect-ratio: 1122 / 1402;
   object-fit: contain;
 }
+
 .portrait-composition[data-loaded='true'] img {
   animation: portrait-image-enter 1.9s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
 }
+
+/* Remove rectangular frame border overlay completely */
 .portrait-frame-light {
-  position: absolute;
-  inset: -1px;
-  padding: 1px;
-  border-radius: 5px;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse at var(--portrait-light-x) var(--portrait-light-y),
-    rgba(0, 229, 255, 0.85),
-    rgba(0, 229, 255, 0.2) 45%,
-    transparent 75%
-  );
-  mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  opacity: 0.55;
-  transition: opacity 0.5s ease;
+  display: none;
 }
-.portrait-composition:hover .portrait-frame-light {
-  opacity: 0.95;
-}
+
 .portrait-caption {
+  position: relative;
+  z-index: 5;
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 18px;
-  min-height: 20px;
-  font: 500 10px/1.8 var(--mono);
+  justify-content: center;
+  gap: 9px;
+  width: fit-content;
+  margin: 14px auto 0;
+  padding: 5px 14px;
+  background: #0B1424;
+  border: 1px solid rgba(240, 192, 90, 0.36);
+  border-radius: 999px;
+  font: 500 9px/1.6 var(--mono);
   letter-spacing: 1.2px;
-  color: var(--muted);
-  animation: hero-content-enter 1s ease 1s both;
+  color: var(--text);
 }
+
 .portrait-caption-rule {
   display: block;
-  width: 24px;
+  width: 16px;
   height: 1px;
-  background: var(--cyan);
+  background: var(--gold);
 }
+
 .portrait-caption-dot {
-  color: var(--cyan);
+  color: var(--gold);
   margin: 0 3px;
 }
+
 .portrait-caption-plus {
-  margin-left: auto;
-  color: var(--cyan);
-  font-size: 18px;
+  color: var(--aqua);
+  font-size: 14px;
   line-height: 1;
 }
+
 .portrait-composition[data-motion='enabled'] :is(.portrait-parallax, .portrait-tilt) {
   will-change: transform;
 }
 
-@keyframes hero-background-enter {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 @keyframes hero-name-enter {
   from {
     transform: translate3d(0, 110%, 0);
@@ -261,17 +266,17 @@
 }
 @keyframes portrait-mask-enter {
   from {
-    opacity: 0.3;
-    clip-path: inset(0 0 100% 0 round 4px);
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
   }
   to {
     opacity: 1;
-    clip-path: inset(0 0 0 0 round 4px);
+    transform: translate3d(0, 0, 0);
   }
 }
 @keyframes portrait-image-enter {
   from {
-    transform: scale(1.08);
+    transform: scale(1.06);
   }
   to {
     transform: scale(1);
@@ -290,24 +295,24 @@
 
 @media (max-width: 1199px) {
   .hero--portrait .hero-layout {
-    gap: 35px;
-    padding-block: 50px;
+    gap: 32px;
+    padding-block: 46px;
   }
   .hero--portrait h1 {
-    font-size: 50px;
+    font-size: 49px;
   }
   .hero--portrait .hero-headline {
     font-size: 11px;
   }
 }
+
 @media (max-width: 999px) {
   .hero--portrait .hero-layout {
-    gap: 28px;
-    grid-template-columns: 1.1fr 0.9fr;
+    gap: 26px;
+    grid-template-columns: 1.08fr 0.92fr;
   }
   .hero--portrait h1 {
-    font-size: clamp(35px, 4.6vw, 47px);
-    letter-spacing: -1.8px;
+    font-size: clamp(34px, 4.6vw, 46px);
   }
   .hero--portrait .hero-hello {
     font-size: 16px;
@@ -317,46 +322,32 @@
   }
   .portrait-caption {
     font-size: 8px;
-    letter-spacing: 0.7px;
-    gap: 7px;
-  }
-  .portrait-caption-rule {
-    width: 15px;
+    padding: 4px 10px;
   }
 }
-@media (max-width: 700px) {
+
+@media (max-width: 768px) {
   .hero--portrait .hero-layout {
     grid-template-columns: 1fr;
-    gap: 34px;
-    padding: 36px 0 30px;
+    gap: 44px;
+    padding: 34px 0 32px;
   }
   .hero--portrait h1 {
-    font-size: clamp(38px, 8.8vw, 58px);
-    letter-spacing: -1.8px;
+    font-size: clamp(36px, 8.6vw, 54px);
   }
   .hero--portrait .hero-hello {
-    margin-top: 20px;
+    margin-top: 18px;
     font-size: 16px;
   }
-  .hero--portrait .hero-headline {
-    font-size: 11px;
-  }
   .portrait-composition {
-    width: min(calc(100% - 24px), 380px);
+    width: min(calc(100% - 32px), 360px);
     margin: 0 auto;
   }
-  .portrait-ambient {
-    inset: 7% -6% 0;
-    filter: blur(22px);
-  }
   .portrait-caption {
-    font-size: 9px;
-    letter-spacing: 0.8px;
-  }
-  .portrait-caption-rule {
-    width: 20px;
+    font-size: 8.5px;
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .hero--portrait *,
   .hero--portrait *::before,
@@ -366,7 +357,7 @@
   }
   .portrait-reveal {
     opacity: 1;
-    clip-path: none;
+    transform: none;
   }
   .portrait-parallax,
   .portrait-tilt,

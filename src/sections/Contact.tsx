@@ -1,4 +1,4 @@
-import { ArrowUpRight, Copy, Check, Github, Mail, Terminal } from 'lucide-react'
+import { ArrowUpRight, Copy, Check, Github, Mail, Sparkles } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { profile } from '../data/profile'
 
@@ -23,26 +23,19 @@ export function Contact() {
       aria-labelledby="contact-title"
     >
       <div className="container">
-        <div className="contact-panel" data-reveal>
-          <div className="contact-terminal-bar" aria-hidden="true">
-            <span className="contact-terminal-dots">
-              <i />
-              <i />
-              <i />
+        <div className="contact-panel summoning-altar" data-reveal>
+          <div className="altar-crest-bar" aria-hidden="true">
+            <span className="altar-rune-wing" />
+            <span className="altar-crest-title">
+              <Sparkles size={13} /> STARLIT SUMMONING ALTAR
             </span>
-            <span className="contact-terminal-label">
-              <Terminal size={13} /> SOC-CHANNEL // 06
-            </span>
-            <span className="contact-terminal-state">READY</span>
+            <span className="altar-rune-wing" />
           </div>
           <div className="contact-body">
             <div className="contact-glow" aria-hidden="true" />
             <div className="eyebrow" aria-hidden="true">
-              <span>// 06 — CONTACT</span>
+              <span>❖ REALM VI — CONTACT</span>
               <span className="eyebrow-sub">Let’s connect</span>
-            </div>
-            <div className="contact-prompt" aria-hidden="true">
-              <span>&gt;</span> establish connection
             </div>
             <span className="availability contact-availability">
               <span className="status-dot" /> Open to OJT opportunities

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { ArrowUp, ArrowUpRight, Github } from 'lucide-react'
 import { Navigation } from './components/Navigation'
 import { ProjectDialog } from './components/ProjectDialog'
+import { StarfieldWarpCanvas } from './components/StarfieldWarpCanvas'
+import { useRealmCameraFlight } from './hooks/useRealmCameraFlight'
 import { Hero } from './sections/Hero'
 import { About } from './sections/About'
 import { Skills } from './sections/Skills'
@@ -14,6 +16,8 @@ import type { Project } from './data/projects'
 
 export default function App() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+  useRealmCameraFlight()
+
   useEffect(() => {
     if (
       window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
@@ -36,6 +40,7 @@ export default function App() {
 
   return (
     <>
+      <StarfieldWarpCanvas />
       <a href="#main" className="skip-link">
         Skip to content
       </a>
@@ -50,6 +55,11 @@ export default function App() {
         <Contact />
       </main>
       <footer className="site-footer">
+        <div className="footer-filigree" aria-hidden="true">
+          <span className="footer-filigree-line" />
+          <span className="footer-filigree-gem">❖</span>
+          <span className="footer-filigree-line" />
+        </div>
         <div className="container footer-inner">
           <a href="#home" className="brand">
             <span className="brand-mark">

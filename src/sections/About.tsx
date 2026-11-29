@@ -13,10 +13,10 @@ export function About() {
           accent="it starts."
         />
         <div className="about-layout">
-          <div className="about-copy hud-dossier" data-reveal>
-            <div className="hud-panel-bar" aria-hidden="true">
-              <span>DOSSIER // OPERATOR BRIEFING</span>
-              <span>FILE-01</span>
+          <div className="about-copy lore-tablet" data-reveal>
+            <div className="tablet-rune-bar" aria-hidden="true">
+              <span>❖ PATHFINDER’S LORE</span>
+              <span>CHRONICLE I</span>
             </div>
             <h3 id="about-title">
               A student today.
@@ -51,7 +51,7 @@ export function About() {
             <div className="education-top">
               <GraduationCap size={24} />
               <span className="eyebrow">
-                <span>//</span> My education
+                <span>❖</span> My education
               </span>
             </div>
             <div className="education-monogram" aria-hidden="true">

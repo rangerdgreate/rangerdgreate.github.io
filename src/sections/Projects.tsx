@@ -22,7 +22,7 @@ export function Projects({ onOpen }: { onOpen: (project: Project) => void }) {
           </a>
         </div>
         <h3 className="subsection-label" id="projects-title">
-          <span /> Featured Projects <span className="subsection-rule" /> CASE 01—03
+          <span /> Featured Projects <span className="subsection-rule" /> TOMES I—III
         </h3>
         <div className="projects-grid">
           {projects
@@ -38,7 +38,7 @@ export function Projects({ onOpen }: { onOpen: (project: Project) => void }) {
             ))}
         </div>
         <h3 className="subsection-label training-title">
-          <span /> Training & Exploration <span className="subsection-rule" /> CASE 04
+          <span /> Training & Exploration <span className="subsection-rule" /> TOME IV
         </h3>
         <div className="training-grid">
           {projects
