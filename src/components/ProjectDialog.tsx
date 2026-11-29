@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { ArrowUpRight, Check, LockKeyhole, X } from 'lucide-react'
+import { projects } from '../data/projects'
 import type { Project } from '../data/projects'
 
 export function ProjectDialog({
@@ -26,6 +27,8 @@ export function ProjectDialog({
     }
   }, [project])
 
+  const caseNumber = project ? String(projects.indexOf(project) + 1).padStart(2, '0') : '00'
+
   return (
     <dialog
       ref={dialogRef}
@@ -42,7 +45,9 @@ export function ProjectDialog({
       {project && (
         <div className="dialog-inner">
           <div className="dialog-top">
-            <span className="eyebrow">Project overview</span>
+            <span className="eyebrow">
+              <span>// CASE {caseNumber} —</span> Project overview
+            </span>
             <button
               className="icon-button"
               aria-label="Close project overview"
@@ -76,32 +81,34 @@ export function ProjectDialog({
             ))}
           </div>
           <p className="project-note">{project.note}</p>
-          {project.id === 'shopora' && project.liveUrl && (
-            <a
-              className="button button-primary"
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Visit Website <ArrowUpRight size={17} />
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          )}
-          {project.repository ? (
-            <a
-              className="button button-primary"
-              href={project.repository}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              View on GitHub <ArrowUpRight size={17} />
-            </a>
-          ) : (
-            <div className="private-note">
-              <LockKeyhole size={16} />
-              <span>Private repository · Public project overview only</span>
-            </div>
-          )}
+          <div className="dialog-actions">
+            {project.id === 'shopora' && project.liveUrl && (
+              <a
+                className="button button-primary"
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Visit Website <ArrowUpRight size={17} />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
+            {project.repository ? (
+              <a
+                className="button button-primary"
+                href={project.repository}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View on GitHub <ArrowUpRight size={17} />
+              </a>
+            ) : (
+              <div className="private-note">
+                <LockKeyhole size={16} />
+                <span>Private repository · Public project overview only</span>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </dialog>

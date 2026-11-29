@@ -22,23 +22,34 @@ export function Projects({ onOpen }: { onOpen: (project: Project) => void }) {
           </a>
         </div>
         <h3 className="subsection-label" id="projects-title">
-          <span /> Featured Projects <span className="subsection-rule" /> 01—03
+          <span /> Featured Projects <span className="subsection-rule" /> CASE 01—03
         </h3>
         <div className="projects-grid">
           {projects
             .filter((project) => !project.training)
             .map((project, i) => (
-              <ProjectCard project={project} featured={i === 0} key={project.id} onOpen={onOpen} />
+              <ProjectCard
+                project={project}
+                index={projects.indexOf(project)}
+                featured={i === 0}
+                key={project.id}
+                onOpen={onOpen}
+              />
             ))}
         </div>
         <h3 className="subsection-label training-title">
-          <span /> Training & Exploration <span className="subsection-rule" /> 04
+          <span /> Training & Exploration <span className="subsection-rule" /> CASE 04
         </h3>
         <div className="training-grid">
           {projects
             .filter((project) => project.training)
             .map((project) => (
-              <ProjectCard project={project} key={project.id} onOpen={onOpen} />
+              <ProjectCard
+                project={project}
+                index={projects.indexOf(project)}
+                key={project.id}
+                onOpen={onOpen}
+              />
             ))}
         </div>
       </div>

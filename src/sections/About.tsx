@@ -13,7 +13,11 @@ export function About() {
           accent="it starts."
         />
         <div className="about-layout">
-          <div className="about-copy" data-reveal>
+          <div className="about-copy hud-dossier" data-reveal>
+            <div className="hud-panel-bar" aria-hidden="true">
+              <span>DOSSIER // OPERATOR BRIEFING</span>
+              <span>FILE-01</span>
+            </div>
             <h3 id="about-title">
               A student today.
               <br />A lifelong learner, always.
@@ -45,8 +49,10 @@ export function About() {
           </div>
           <aside className="education-card" data-reveal>
             <div className="education-top">
-              <GraduationCap size={27} />
-              <span className="eyebrow">My education</span>
+              <GraduationCap size={24} />
+              <span className="eyebrow">
+                <span>//</span> My education
+              </span>
             </div>
             <div className="education-monogram" aria-hidden="true">
               AU<span>PHINMA EDUCATION</span>

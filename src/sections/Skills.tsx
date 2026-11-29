@@ -22,12 +22,17 @@ export function Skills() {
           Technical skills
         </h3>
         <div className="skills-grid">
-          {skillGroups.map((group) => {
+          {skillGroups.map((group, idx) => {
             const Icon = icons[group.id]
             return (
               <article className={`skill-card skill-${group.id}`} key={group.id} data-reveal>
-                <div className="skill-icon">
-                  <Icon size={23} strokeWidth={1.5} />
+                <div className="skill-card-head">
+                  <div className="skill-icon">
+                    <Icon size={21} strokeWidth={1.6} />
+                  </div>
+                  <span className="skill-module-id" aria-hidden="true">
+                    MOD // 0{idx + 1}
+                  </span>
                 </div>
                 <h3>{group.title}</h3>
                 <p>{group.caption}</p>

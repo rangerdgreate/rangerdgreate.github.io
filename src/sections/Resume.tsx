@@ -35,8 +35,10 @@ export function Resume() {
         </div>
         <article className="resume-paper" data-reveal>
           <div className="resume-paper-top">
-            <span className="eyebrow">Resume summary</span>
-            <FileText size={22} />
+            <span className="eyebrow">
+              <span>// DOC —</span> Resume summary
+            </span>
+            <FileText size={20} />
           </div>
           <h3 id="resume-title">{profile.name}</h3>
           <p className="resume-role">Fourth-Year IT Student · Computer Security Major</p>

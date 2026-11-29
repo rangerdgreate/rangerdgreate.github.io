@@ -1,7 +1,17 @@
 import { ArrowDown, ArrowDownToLine, ArrowRight, Github, Mail } from 'lucide-react'
 import { profile, interests } from '../data/profile'
 import { Portrait } from '../components/Portrait'
+import { ThreatGlobe } from '../components/ThreatGlobe'
 import '../styles/portrait.css'
+
+const FEED_LINES = [
+  { tag: 'SCAN', tone: 'cyan', label: 'headers check' },
+  { tag: 'BLOCK', tone: 'red', label: 'SQLi indicator' },
+  { tag: 'OK', tone: 'green', label: 'TLS config' },
+  { tag: 'SCAN', tone: 'cyan', label: 'CSP policy check' },
+  { tag: 'OK', tone: 'green', label: 'CSRF token check' },
+  { tag: 'SCAN', tone: 'cyan', label: 'cookie flags check' },
+] as const
 
 export function Hero() {
   return (
@@ -10,7 +20,7 @@ export function Hero() {
       className="hero hero--portrait section-anchor"
       aria-labelledby="hero-heading"
     >
-      <div className="hero-grid-background" aria-hidden="true" />
+      <ThreatGlobe />
       <div className="container hero-layout">
         <div className="hero-copy">
           <a className="availability" href="#contact">
@@ -64,6 +74,26 @@ export function Hero() {
             </a>
             <span className="hero-social-divider" />
             <span>Curious mind. Practical solutions.</span>
+          </div>
+          <div className="live-feed" aria-hidden="true">
+            <div className="live-feed-header">
+              <span className="live-feed-title">
+                <span className="status-dot" /> LIVE FEED
+              </span>
+              <span className="live-feed-mode">TELEMETRY // SIM</span>
+            </div>
+            <div className="live-feed-viewport">
+              <div className="live-feed-track">
+                {[...FEED_LINES, ...FEED_LINES].map((item, idx) => (
+                  <div className="live-feed-line" key={`${item.label}-${idx}`}>
+                    <span className={`live-feed-tag live-feed-tag--${item.tone}`}>
+                      {item.tag}
+                    </span>
+                    <span className="live-feed-text">{item.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
         <Portrait />

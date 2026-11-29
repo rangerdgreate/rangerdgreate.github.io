@@ -1,33 +1,32 @@
-/* Scoped to the portrait hero; the rest of the portfolio keeps its existing styling. */
+/* Scoped to the portrait hero in SOC / Threat Map theme. */
 .hero--portrait {
-  background: radial-gradient(ellipse at 80% 45%, #11304a38, transparent 57%);
+  background:
+    radial-gradient(ellipse at 76% 44%, rgba(0, 229, 255, 0.08), transparent 56%),
+    radial-gradient(ellipse at 18% 20%, rgba(0, 229, 255, 0.04), transparent 48%);
 }
 .hero--portrait .hero-layout {
   grid-template-columns: 1.15fr 1fr;
-  gap: clamp(36px, 5vw, 85px);
-  padding-top: 65px;
-  padding-bottom: 65px;
-}
-.hero--portrait .hero-grid-background {
-  animation: hero-background-enter 1.6s ease both;
+  gap: clamp(36px, 5vw, 80px);
+  padding-top: 56px;
+  padding-bottom: 56px;
 }
 .hero--portrait .hero-hello {
-  font: 500 21px/1.5 var(--display);
-  letter-spacing: -0.5px;
+  font: 500 18px/1.5 var(--mono);
+  letter-spacing: 0.4px;
   text-transform: none;
-  color: #a6bdce;
-  margin: 25px 0 12px;
+  color: var(--cyan);
+  margin: 22px 0 10px;
 }
 .hero--portrait h1 {
-  font-size: clamp(44px, 4.6vw, 65px);
-  line-height: 1.15;
+  font-size: clamp(42px, 4.5vw, 64px);
+  line-height: 1.14;
 }
 .hero--portrait h1 .hero-name-line {
   display: block;
   overflow: hidden;
   padding-bottom: 0.08em;
   margin-bottom: -0.08em;
-  color: #c3cddd;
+  color: #b8e4f0;
 }
 .hero--portrait h1 .hero-name-line:first-child {
   color: var(--text);
@@ -43,7 +42,7 @@
   font-size: 12px;
 }
 .hero--portrait .hero-description {
-  max-width: 480px;
+  max-width: 490px;
 }
 .hero--portrait
   .hero-copy
@@ -54,7 +53,8 @@
     .hero-mantra,
     .hero-description,
     .hero-buttons,
-    .hero-social
+    .hero-social,
+    .live-feed
   ) {
   animation: hero-content-enter 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -79,6 +79,9 @@
 .hero--portrait .hero-copy > .hero-social {
   animation-delay: 0.82s;
 }
+.hero--portrait .hero-copy > .live-feed {
+  animation-delay: 0.9s;
+}
 .hero--portrait .hero-copy > :focus-within {
   animation: none;
 }
@@ -92,15 +95,21 @@
   width: min(100%, 430px);
   margin: 0 0 0 auto;
   position: relative;
+  z-index: 2;
   isolation: isolate;
-  padding: 24px 0 0;
+  padding: 26px 0 0;
 }
 .portrait-ambient {
   position: absolute;
   z-index: -1;
-  inset: 5% -17% 0;
-  background: radial-gradient(ellipse at 70% 45%, #22d3ee25, #1d5b8b12 45%, transparent 72%);
-  filter: blur(28px);
+  inset: 4% -16% 0;
+  background: radial-gradient(
+    ellipse at 65% 45%,
+    rgba(0, 229, 255, 0.2),
+    rgba(6, 17, 27, 0.5) 52%,
+    transparent 74%
+  );
+  filter: blur(26px);
   animation: portrait-light-enter 1.8s ease 0.55s both;
   pointer-events: none;
 }
@@ -108,8 +117,8 @@
   position: absolute;
   top: 0;
   left: 0;
-  font: 400 8px/1.5 var(--mono);
-  color: #7d9db3;
+  font: 500 10px/1.5 var(--mono);
+  color: var(--cyan);
   letter-spacing: 2px;
   animation: hero-content-enter 1s ease 0.85s both;
 }
@@ -118,18 +127,40 @@
 }
 .portrait-tilt {
   position: relative;
-  border-radius: 12px;
+  border-radius: 4px;
   transform: perspective(1200px) rotateX(var(--portrait-rotate-x)) rotateY(var(--portrait-rotate-y));
   box-shadow:
-    0 24px 70px #0005,
-    0 0 0 1px #a2c8dc29;
-  background: #101c2e;
+    0 24px 70px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(0, 229, 255, 0.36),
+    0 0 32px rgba(0, 229, 255, 0.1);
+  background: var(--panel);
+}
+.portrait-tilt::before,
+.portrait-tilt::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-color: var(--cyan);
+  border-style: solid;
+  pointer-events: none;
+  z-index: 3;
+}
+.portrait-tilt::before {
+  top: -4px;
+  left: -4px;
+  border-width: 2px 0 0 2px;
+}
+.portrait-tilt::after {
+  bottom: -4px;
+  right: -4px;
+  border-width: 0 2px 2px 0;
 }
 .portrait-reveal {
   border-radius: inherit;
   overflow: hidden;
   opacity: 0;
-  clip-path: inset(0 0 100% 0 round 12px);
+  clip-path: inset(0 0 100% 0 round 4px);
 }
 .portrait-composition[data-loaded='true'] .portrait-reveal {
   animation: portrait-mask-enter 1.45s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
@@ -153,49 +184,49 @@
   position: absolute;
   inset: -1px;
   padding: 1px;
-  border-radius: 13px;
+  border-radius: 5px;
   pointer-events: none;
   background: radial-gradient(
     ellipse at var(--portrait-light-x) var(--portrait-light-y),
-    #9aeefaaa,
-    #22d3ee22 45%,
+    rgba(0, 229, 255, 0.85),
+    rgba(0, 229, 255, 0.2) 45%,
     transparent 75%
   );
   mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
   mask-composite: exclude;
-  opacity: 0.45;
+  opacity: 0.55;
   transition: opacity 0.5s ease;
 }
 .portrait-composition:hover .portrait-frame-light {
-  opacity: 0.85;
+  opacity: 0.95;
 }
 .portrait-caption {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 20px;
+  margin-top: 18px;
   min-height: 20px;
-  font: 400 8px/1.8 var(--mono);
-  letter-spacing: 1.1px;
-  color: #90a8bd;
+  font: 500 10px/1.8 var(--mono);
+  letter-spacing: 1.2px;
+  color: var(--muted);
   animation: hero-content-enter 1s ease 1s both;
 }
 .portrait-caption-rule {
   display: block;
-  width: 25px;
+  width: 24px;
   height: 1px;
-  background: #22d3ee80;
+  background: var(--cyan);
 }
 .portrait-caption-dot {
-  color: #3f667b;
+  color: var(--cyan);
   margin: 0 3px;
 }
 .portrait-caption-plus {
   margin-left: auto;
   color: var(--cyan);
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1;
 }
 .portrait-composition[data-motion='enabled'] :is(.portrait-parallax, .portrait-tilt) {
@@ -231,11 +262,11 @@
 @keyframes portrait-mask-enter {
   from {
     opacity: 0.3;
-    clip-path: inset(0 0 100% 0 round 12px);
+    clip-path: inset(0 0 100% 0 round 4px);
   }
   to {
     opacity: 1;
-    clip-path: inset(0 0 0 0 round 12px);
+    clip-path: inset(0 0 0 0 round 4px);
   }
 }
 @keyframes portrait-image-enter {
@@ -260,7 +291,7 @@
 @media (max-width: 1199px) {
   .hero--portrait .hero-layout {
     gap: 35px;
-    padding-block: 55px;
+    padding-block: 50px;
   }
   .hero--portrait h1 {
     font-size: 50px;
@@ -279,14 +310,14 @@
     letter-spacing: -1.8px;
   }
   .hero--portrait .hero-hello {
-    font-size: 18px;
+    font-size: 16px;
   }
   .hero--portrait .hero-headline {
     font-size: 10px;
   }
   .portrait-caption {
-    font-size: 6px;
-    letter-spacing: 0.6px;
+    font-size: 8px;
+    letter-spacing: 0.7px;
     gap: 7px;
   }
   .portrait-caption-rule {
@@ -296,30 +327,30 @@
 @media (max-width: 700px) {
   .hero--portrait .hero-layout {
     grid-template-columns: 1fr;
-    gap: 35px;
-    padding: 40px 0 32px;
+    gap: 34px;
+    padding: 36px 0 30px;
   }
   .hero--portrait h1 {
-    font-size: clamp(39px, 8.8vw, 61px);
-    letter-spacing: -1.9px;
+    font-size: clamp(38px, 8.8vw, 58px);
+    letter-spacing: -1.8px;
   }
   .hero--portrait .hero-hello {
-    margin-top: 24px;
-    font-size: 20px;
+    margin-top: 20px;
+    font-size: 16px;
   }
   .hero--portrait .hero-headline {
     font-size: 11px;
   }
   .portrait-composition {
-    width: min(calc(100% - 32px), 380px);
+    width: min(calc(100% - 24px), 380px);
     margin: 0 auto;
   }
   .portrait-ambient {
-    inset: 7% -8% 0;
+    inset: 7% -6% 0;
     filter: blur(22px);
   }
   .portrait-caption {
-    font-size: 7px;
+    font-size: 9px;
     letter-spacing: 0.8px;
   }
   .portrait-caption-rule {
