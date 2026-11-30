@@ -151,11 +151,14 @@ export function SceneHost() {
         .catch(() => {
           html.dataset.scene = 'off'
         })
-    // During the boot the chunk is already loading (the progress bar waits for it).
-    if (booting) start()
+    // During the boot the chunk downloads and parses (the progress bar waits for it), but
+    // mounting it (WebGL context, shaders) waits until the doors have opened, so its long
+    // tasks never stall the boot animation or a key press that skips it.
+    if (booting) window.addEventListener(BOOT_DONE_EVENT, start, { once: true })
     else whenIdle(start)
     return () => {
       cancelled = true
+      window.removeEventListener(BOOT_DONE_EVENT, start)
       disconnect()
     }
   }, [])

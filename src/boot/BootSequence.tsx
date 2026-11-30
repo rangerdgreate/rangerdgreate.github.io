@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { PadlockGlyph } from '../components/PadlockGlyph'
 import { bootSound } from './bootAudio'
 import { BOOT, BOOT_LINES, BOOT_NAME } from './bootConfig'
@@ -62,7 +62,9 @@ function BootRun({ onStatus, onDone }: { onStatus: (status: string) => void; onD
   const callbacks = useRef({ onStatus, onDone })
   callbacks.current = { onStatus, onDone }
 
-  useEffect(() => {
+  // Layout effect: the skip listeners must exist before the overlay first paints, or a key
+  // pressed in that first frame would be lost.
+  useLayoutEffect(() => {
     const root = rootRef.current!
     const html = document.documentElement
     const name = root.querySelector<HTMLElement>('.boot__name')!
