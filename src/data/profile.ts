@@ -7,7 +7,7 @@ export const profile = {
   tagline: 'Computer Security student · I build web systems, then attack them before anyone else can.',
   email: 'wagayenranger@gmail.com',
   github: 'https://github.com/rangerdgreate',
-  linkedin: '[LinkedIn URL]',
+  linkedin: 'https://www.linkedin.com/in/ranger-aganon-wagayen-a62798430/',
   university: 'PHINMA Araullo University',
   degree: 'Bachelor of Science in Information Technology',
   major: 'Computer Security',

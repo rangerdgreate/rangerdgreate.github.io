@@ -61,7 +61,7 @@ export const runCommand = async (raw: string): Promise<CommandResult> => {
         lines: [
           { text: `${pad('email', 10)}${profile.email}` },
           { text: `${pad('github', 10)}github.com/${profile.handle}` },
-          { text: `${pad('linkedin', 10)}${profile.linkedin}`, tone: 'muted' },
+          { text: `${pad('linkedin', 10)}${profile.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}` },
         ],
       }
     case 'theme':

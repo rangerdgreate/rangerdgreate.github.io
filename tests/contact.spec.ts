@@ -24,10 +24,15 @@ test('when copying is blocked the visitor is told how to copy by hand', async ({
   await expect(page.locator('.copy-status')).toHaveText('Could not copy. Select the email address to copy it.')
 })
 
-test('the LinkedIn chip stays a visible placeholder, not a link', async ({ page }) => {
+test('the LinkedIn chip links safely to the profile in a new tab', async ({ page }) => {
   await page.goto('/#contact')
-  await expect(page.locator('.chips')).toContainText('[LinkedIn URL]')
-  await expect(page.locator('.chips a[href*="linkedin"]')).toHaveCount(0)
+  const link = page.locator('.chips').getByRole('link', { name: /LinkedIn Ranger Wagayen/ })
+  await expect(link).toHaveAttribute(
+    'href',
+    'https://www.linkedin.com/in/ranger-aganon-wagayen-a62798430/',
+  )
+  await expect(link).toHaveAttribute('target', '_blank')
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
 })
 
 test.describe('motion allowed on desktop', () => {

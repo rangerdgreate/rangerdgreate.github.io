@@ -18,7 +18,8 @@ export function ResumeSummary() {
         {profile.classOf}
       </p>
       <p className="resume-print-contact">
-        {profile.email} · github.com/{profile.handle} · {profile.location}
+        {profile.email} · github.com/{profile.handle} ·{' '}
+        {profile.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')} · {profile.location}
       </p>
       <h3>Experience</h3>
       <ul>
