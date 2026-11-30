@@ -1,4 +1,5 @@
 import { ProjectCard, ProjectLinks, VisibilityBadge } from '../components/ProjectCard'
+import { XrayNote } from '../components/XrayNote'
 import { RichText } from '../components/RichText'
 import { projects } from '../data/projects'
 import './work.css'
@@ -17,6 +18,7 @@ export function Work() {
   const lab = projects.filter((project) => project.tier === 'lab')
   return (
     <section id="work" className="section work" aria-labelledby="work-title">
+      <XrayNote>CyberScan · Python · Flask · Requests · BeautifulSoup · private repository</XrayNote>
       <div className="wrap">
         <h2 id="work-title" className="marker">
           <span className="roman" aria-hidden="true">

@@ -1,4 +1,5 @@
 import { Decrypt } from '../components/Decrypt'
+import { XrayNote } from '../components/XrayNote'
 import { PortraitFrame } from '../components/PortraitFrame'
 import { aboutFacts, profile } from '../data/profile'
 import './about.css'
@@ -6,6 +7,7 @@ import './about.css'
 export function About() {
   return (
     <section id="about" className="section about" aria-labelledby="about-title">
+      <XrayNote>image · WebP srcset (640 / 1122 px), lazy · the x-ray half is a CSS filter on the same file</XrayNote>
       <div className="wrap about__grid">
         <PortraitFrame />
         <div className="about__copy">

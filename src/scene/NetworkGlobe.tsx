@@ -18,6 +18,7 @@ import {
 } from 'three'
 import type { RefObject } from 'react'
 import type { Theme } from '../features/theme'
+import type { Mood } from './Stage'
 import { GLOBE_RADIUS } from './layout'
 import { createGlow, PALETTE, setGlowColor } from './materials'
 
@@ -102,9 +103,11 @@ const LINE_COLORS: Record<Theme, { wire: Color; link: Color }> = {
   light: { wire: new Color('#2A52C9'), link: new Color('#086A63') },
 }
 
-type GlobeProps = { theme: Theme; labels: RefObject<HTMLDivElement | null>; active: () => boolean }
+type GlobeProps = { theme: Theme; labels: RefObject<HTMLDivElement | null>; active: () => boolean; mood: RefObject<Mood> }
 
-export function NetworkGlobe({ theme, labels, active }: GlobeProps) {
+const RED = new Color(3.2, 0.35, 0.45)
+
+export function NetworkGlobe({ theme, labels, active, mood }: GlobeProps) {
   const { camera, size } = useThree()
   const network = useMemo(buildNetwork, [])
   const parts = useMemo(() => {
@@ -180,8 +183,26 @@ export function NetworkGlobe({ theme, labels, active }: GlobeProps) {
     [],
   )
 
-  useFrame((state) => {
-    const time = state.clock.elapsedTime
+  const clock = useMemo(() => ({ time: 0, base: new Color(), red: false }), [])
+
+  useFrame((_, delta) => {
+    const { xray, red } = mood.current
+    // Red team: packets race (a packet storm) and glow red. X-ray: the network's wiring shows.
+    clock.time += delta * (1 + red * 5)
+    const time = clock.time
+    parts.wireMaterial.opacity = (theme === 'dark' ? 0.16 : 0.22) + xray * 0.45
+    parts.linkMaterial.opacity = 0.32 + xray * 0.4
+    if (red > 0.01 && !clock.red) {
+      clock.red = true
+      clock.base.copy(parts.packetMaterial.color)
+    }
+    if (clock.red) {
+      parts.packetMaterial.color.copy(clock.base).lerp(RED, red)
+      if (red <= 0.01) {
+        parts.packetMaterial.color.copy(clock.base)
+        clock.red = false
+      }
+    }
     parts.routes.forEach((route, index) => {
       const progress = (time * route.speed + route.offset) % 1
       const along = route.reverse ? 1 - progress : progress

@@ -1,4 +1,5 @@
 import { Decrypt } from '../components/Decrypt'
+import { XrayNote } from '../components/XrayNote'
 import { profile } from '../data/profile'
 import './intro.css'
 
@@ -20,6 +21,7 @@ export function Intro() {
         <span className="intro__ring intro__ring--outer" />
         <span className="intro__ring intro__ring--inner" />
       </div>
+      <XrayNote>stack · React 19 + TypeScript + Vite · every page pre-rendered to HTML, then hydrated</XrayNote>
       <div className="intro__copy wrap">
         <Decrypt as="h1" id="intro-title" className="intro__title chrome-text" text={profile.shortName} />
         <p className="intro__sub">{profile.tagline}</p>

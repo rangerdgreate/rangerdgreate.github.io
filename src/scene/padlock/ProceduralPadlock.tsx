@@ -19,7 +19,7 @@ const shacklePath = () => {
   return path
 }
 
-export function ProceduralPadlock({ chrome, keyhole }: PadlockModelProps) {
+export function ProceduralPadlock({ chrome, keyhole, shell }: PadlockModelProps) {
   const model = useMemo(() => {
     const group = new Group()
     const body = new Mesh(new RoundedBoxGeometry(BODY_SIZE.width, BODY_SIZE.height, BODY_SIZE.depth, 6, 0.2), chrome)
@@ -34,15 +34,23 @@ export function ProceduralPadlock({ chrome, keyhole }: PadlockModelProps) {
     slot.position.set(0, -0.55, BODY_SIZE.depth / 2 + 0.005)
     slot.scale.z = 0.25
     group.add(body, shackle, bezel, hole, slot)
+    // X-ray twins share each geometry and transform; the shell material decides when they show.
+    for (const mesh of [body, shackle, bezel, hole, slot]) {
+      const twin = new Mesh(mesh.geometry, shell)
+      twin.position.copy(mesh.position)
+      twin.rotation.copy(mesh.rotation)
+      twin.scale.copy(mesh.scale)
+      group.add(twin)
+    }
     return group
-  }, [chrome, keyhole])
+  }, [chrome, keyhole, shell])
 
   useEffect(
     () => () =>
       model.traverse((child) => {
-        if (child instanceof Mesh) child.geometry.dispose()
+        if (child instanceof Mesh && child.material !== shell) child.geometry.dispose()
       }),
-    [model],
+    [model, shell],
   )
 
   return <primitive object={model} />

@@ -1,6 +1,8 @@
 import { BootSequence } from './boot/BootSequence'
 import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
+import { XrayControls } from './components/XrayControls'
+import { Terminal } from './features/terminal/Terminal'
 import { CaseStudyPage } from './pages/CaseStudyPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -21,6 +23,8 @@ export function App({ route }: { route: Route }) {
         {route.kind === 'notfound' && <NotFoundPage />}
       </main>
       <SiteFooter linkBase={linkBase} />
+      <XrayControls />
+      <Terminal />
       {route.kind === 'home' && <BootSequence />}
     </>
   )

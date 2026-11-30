@@ -1,0 +1,188 @@
+/* The terminal keeps the night palette in both themes, like the boot. */
+.terminal {
+  --t-bg: #02040a;
+  --t-text: #dce6f7;
+  --t-muted: #8ea0bf;
+  --t-blue: #5b8cff;
+  --t-red: #ff4d5e;
+  --t-teal: #3fe0d0;
+  width: min(100% - 2rem, 52rem);
+  max-width: none;
+  height: min(70vh, 34rem);
+  margin: 4.5rem auto auto;
+  padding: 0;
+  border: 1px solid #34476f;
+  background: var(--t-bg);
+  color: var(--t-text);
+  font: 0.9rem/1.6 var(--font-mono);
+  box-shadow:
+    0 30px 100px rgb(0 0 0 / 0.6),
+    0 0 0 1px rgb(91 140 255 / 0.15);
+}
+
+.terminal[open] {
+  display: flex;
+  flex-direction: column;
+  animation: terminal-drop var(--d-2) var(--ease-out) both;
+}
+
+@keyframes terminal-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+
+.terminal::backdrop {
+  background: rgb(2 4 10 / 0.55);
+}
+
+.terminal :focus-visible {
+  outline-color: var(--t-blue);
+}
+
+.terminal__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.35rem 0.5rem 0.35rem 1rem;
+  border-bottom: 1px solid #22314f;
+  color: var(--t-muted);
+  font-size: 0.75rem;
+}
+
+.terminal__close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--t-text);
+  cursor: pointer;
+}
+
+.terminal__log {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.9rem 1rem 0.25rem;
+}
+
+.terminal__line {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.terminal__line--prompt {
+  color: var(--t-text);
+}
+
+.terminal__line--prompt span {
+  color: var(--t-blue);
+}
+
+.terminal__line--plain {
+  color: #b4c3dc;
+}
+
+.terminal__line--muted {
+  color: var(--t-muted);
+}
+
+.terminal__line--ok {
+  color: var(--t-teal);
+}
+
+.terminal__line--error {
+  color: var(--t-red);
+}
+
+.terminal__line--accent {
+  color: var(--t-blue);
+}
+
+.terminal__form {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 1rem 0.9rem;
+}
+
+.terminal__prompt {
+  color: var(--t-blue);
+  white-space: nowrap;
+}
+
+.terminal__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.5rem;
+  border: 0;
+  border-bottom: 1px solid #34476f;
+  background: transparent;
+  color: var(--t-text);
+  font: inherit;
+  caret-color: var(--t-teal);
+}
+
+.terminal__input:focus-visible {
+  outline: none;
+  border-bottom-color: var(--t-blue);
+}
+
+/* ---------- red team mode (the flag's reward) ---------- */
+
+html[data-redteam='on'] {
+  --blue: #ff4d5e;
+  --glow: #3a0a12;
+}
+
+html[data-redteam='on'][data-theme='light'] {
+  --blue: #b01c30;
+}
+
+html[data-redteam='on'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 45%, rgb(255 77 94 / 0.28) 100%);
+  animation: redteam-pulse 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes redteam-pulse {
+  from {
+    opacity: 0.45;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.redteam-storm {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 44;
+  pointer-events: none;
+}
+
+.redteam-storm span {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: #ff4d5e;
+  box-shadow: 0 0 12px 3px rgb(255 77 94 / 0.8);
+}
+
+@media print {
+  .terminal,
+  .redteam-storm {
+    display: none !important;
+  }
+}

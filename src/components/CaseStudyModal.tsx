@@ -10,6 +10,14 @@ export const MODAL_CLOSE_EVENT = 'rw:modal-close'
 
 type CaseState = { rwCase?: ProjectId } | null
 
+let openHandler: ((id: ProjectId) => void) | null = null
+
+/** Opens a case study in place on the home page, or navigates to its page elsewhere. */
+export const openCaseStudy = (id: ProjectId) => {
+  if (openHandler) openHandler(id)
+  else window.location.assign(`/work/${id}/`)
+}
+
 const caseFromState = (): ProjectId | null => {
   const id = (window.history.state as CaseState)?.rwCase
   return id && isProjectId(id) ? id : null
@@ -70,11 +78,18 @@ export function CaseStudyModal() {
       setId(next)
     }
     const onPopState = () => setId(caseFromState())
+    openHandler = (next) => {
+      if (dialog.current?.open) return
+      opener.current = document.getElementById('main')
+      window.history.pushState({ rwCase: next } satisfies CaseState, '', `/work/${next}/`)
+      setId(next)
+    }
     document.addEventListener('click', onClick)
     window.addEventListener('popstate', onPopState)
     return () => {
       document.removeEventListener('click', onClick)
       window.removeEventListener('popstate', onPopState)
+      openHandler = null
     }
   }, [requestClose])
 

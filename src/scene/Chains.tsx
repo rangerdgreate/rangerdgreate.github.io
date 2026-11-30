@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Curve, InstancedMesh, Matrix4, TorusGeometry, Vector3 } from 'three'
-import type { MeshPhysicalMaterial } from 'three'
+import type { Material, MeshPhysicalMaterial } from 'three'
 import { BODY_CENTER } from './padlock/ProceduralPadlock'
 
 const Z = new Vector3(0, 0, 1)
@@ -49,14 +49,20 @@ const LOOPS: Loop[] = [33, -33].map((degrees, index) => {
 const TOTAL_LINKS = LOOPS.reduce((sum, loop) => sum + loop.links, 0)
 
 /** `tension` is read every frame (0 = slack, 1 = pulled tight after a blocked attack). */
-export function Chains({ material, tension }: { material: MeshPhysicalMaterial; tension: { current: number } }) {
+type ChainsProps = { material: MeshPhysicalMaterial; shell: Material; tension: { current: number } }
+
+export function Chains({ material, shell, tension }: ChainsProps) {
   const mesh = useMemo(() => {
     const geometry = new TorusGeometry(0.15, 0.045, 8, 20)
     geometry.scale(LINK_STRETCH, 1, 1)
     const instanced = new InstancedMesh(geometry, material, TOTAL_LINKS)
     instanced.position.copy(BODY_CENTER)
+    // X-ray twin: same geometry and the same per-link matrices.
+    const twin = new InstancedMesh(geometry, shell, TOTAL_LINKS)
+    twin.instanceMatrix = instanced.instanceMatrix
+    instanced.add(twin)
     return instanced
-  }, [material])
+  }, [material, shell])
   const applied = useRef(-1)
 
   useEffect(() => () => mesh.geometry.dispose(), [mesh])

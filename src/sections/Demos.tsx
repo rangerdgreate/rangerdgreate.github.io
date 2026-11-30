@@ -1,10 +1,12 @@
 import { BeforeAfter } from '../components/BeforeAfter'
+import { XrayNote } from '../components/XrayNote'
 import { HackThis } from '../components/HackThis'
 import './demos.css'
 
 export function Demos() {
   return (
     <section id="demos" className="section demos" aria-labelledby="demos-title">
+      <XrayNote>form · no action URL · CSP form-action 'none' · every check runs in your browser</XrayNote>
       <div className="wrap">
         <div className="section-head">
           <h2 id="demos-title" className="demos__title">

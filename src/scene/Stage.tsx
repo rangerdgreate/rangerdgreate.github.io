@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas, useThree } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { MathUtils } from 'three'
 import type { RefObject } from 'react'
 import { BackgroundGlow } from './BackgroundGlow'
 import type { SceneBus } from './bus'
@@ -14,6 +15,9 @@ import { ParticlePortrait } from './ParticlePortrait'
 import type { PortraitPoints } from './points'
 
 export type StageProps = { bus: SceneBus; onContextLost: () => void }
+
+/** Eased versions of the bus's x-ray and red-team switches, shared by every part of the scene. */
+export type Mood = { xray: number; red: number }
 
 /** Entry of the lazy 3D chunk: one fixed WebGL canvas behind the page, plus its HTML labels. */
 export function Stage({ bus, onContextLost }: StageProps) {
@@ -60,6 +64,12 @@ function SceneContents({ bus, points, labels }: ContentsProps) {
   const [theme, setTheme] = useState(bus.theme)
   const chrome = useMemo(createChrome, [])
   const keyhole = useMemo(createKeyholeMaterial, [])
+  const mood = useRef<Mood>({ xray: 0, red: 0 })
+
+  useFrame((_, delta) => {
+    mood.current.xray = MathUtils.damp(mood.current.xray, bus.xray, 6, delta)
+    mood.current.red = MathUtils.damp(mood.current.red, bus.redTeam, 4, delta)
+  }, -1)
 
   useEffect(() => bus.on('theme', () => setTheme(bus.theme)), [bus])
 
@@ -87,10 +97,10 @@ function SceneContents({ bus, points, labels }: ContentsProps) {
 
   return (
     <>
-      <BackgroundGlow theme={theme} />
+      <BackgroundGlow theme={theme} mood={mood} />
       <CameraRig bus={bus} />
       {points && <ParticlePortrait points={points} bus={bus} theme={theme} />}
-      <LockScene bus={bus} theme={theme} chrome={chrome} keyhole={keyhole} labels={labels} />
+      <LockScene bus={bus} theme={theme} chrome={chrome} keyhole={keyhole} labels={labels} mood={mood} />
       <Effects bus={bus} />
     </>
   )

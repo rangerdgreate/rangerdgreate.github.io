@@ -1,4 +1,5 @@
 import { credentialDates, credentials } from '../data/credentials'
+import { XrayNote } from '../components/XrayNote'
 import { getProject } from '../data/projects'
 import './proof.css'
 
@@ -8,6 +9,7 @@ export function Proof() {
   const stellar = getProject('stellar')!
   return (
     <section id="proof" className="section proof" aria-labelledby="proof-title">
+      <XrayNote>links · issuer verification pages · target _blank with rel noopener noreferrer</XrayNote>
       <div className="wrap">
         <h2 id="proof-title" className="marker">
           <span className="roman" aria-hidden="true">

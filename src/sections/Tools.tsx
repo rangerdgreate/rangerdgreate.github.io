@@ -1,10 +1,12 @@
 import { ToolIcon } from '../components/ToolIcon'
+import { XrayNote } from '../components/XrayNote'
 import { skillGroups, tools } from '../data/profile'
 import './tools.css'
 
 export function Tools() {
   return (
     <section id="tools" className="section tools" aria-labelledby="tools-title">
+      <XrayNote>icons · Simple Icons paths (CC0), tree-shaken to the eight used</XrayNote>
       <div className="wrap">
         <div className="section-head">
           <h2 id="tools-title" className="tools__title">

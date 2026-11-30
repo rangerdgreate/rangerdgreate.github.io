@@ -3,7 +3,9 @@ import { createPortal } from 'react-dom'
 import type { ComponentType } from 'react'
 import { BOOT_DONE_EVENT } from '../boot/bootState'
 import { whenIdle } from '../features/idle'
+import { RED_TEAM_EVENT } from '../features/redTeam'
 import { readTheme } from '../features/theme'
+import { XRAY_EVENT } from '../features/xray'
 import type { Theme } from '../features/theme'
 import { createSceneBus } from './bus'
 import type { SceneBus } from './bus'
@@ -97,6 +99,12 @@ const connect = (bus: SceneBus) => {
   })
   listen(window, BOOT_DONE_EVENT as keyof WindowEventMap, () => {
     bus.assemble = true
+  })
+  listen(window, XRAY_EVENT as keyof WindowEventMap, (event) => {
+    bus.xray = (event as CustomEvent<boolean>).detail ? 1 : 0
+  })
+  listen(window, RED_TEAM_EVENT as keyof WindowEventMap, (event) => {
+    bus.redTeam = (event as CustomEvent<boolean>).detail ? 1 : 0
   })
 
   let blocked = 0

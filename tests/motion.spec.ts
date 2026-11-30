@@ -157,3 +157,25 @@ test('without motion the timeline, flags and signature are simply complete', asy
     await page.locator('.timeline').evaluate((el) => getComputedStyle(el).getPropertyValue('--line-progress').trim()),
   ).toBe('')
 })
+
+test.describe('heading decrypt', () => {
+  test.use({ reducedMotion: 'no-preference', viewport: { width: 1440, height: 900 } })
+
+  test('titles decrypt from scrambled glyphs while keeping their real name', async ({ page }) => {
+    await skipBoot(page)
+    await page.goto('/')
+    const heading = page.getByRole('heading', { level: 2, name: 'Nothing Gets In.' })
+    const fx = page.locator('#lock-title .decrypt__fx')
+    await page.evaluate(() => document.getElementById('lock')!.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await expect.poll(() => fx.textContent(), { timeout: 3000 }).not.toBe('')
+    await expect(heading).toHaveCount(1)
+    await expect.poll(() => fx.textContent(), { timeout: 3000 }).toBe('')
+    await expect(page.locator('#lock-title .decrypt__real')).toHaveText('Nothing Gets In.')
+  })
+})
+
+test('reduced motion never scrambles headings', async ({ page }) => {
+  await page.goto('/#lock')
+  await page.waitForTimeout(800)
+  await expect(page.locator('#lock-title .decrypt__fx')).toHaveText('')
+})

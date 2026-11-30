@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Decrypt } from '../components/Decrypt'
+import { XrayNote } from '../components/XrayNote'
 import { Placeholder } from '../components/RichText'
 import { profile } from '../data/profile'
 import './contact.css'
@@ -73,6 +74,7 @@ export function Contact() {
 
   return (
     <section id="contact" className="section contact" aria-labelledby="contact-title">
+      <XrayNote>headers · Content-Security-Policy (meta, hashed inline script) · Referrer-Policy no-referrer · /.well-known/security.txt</XrayNote>
       <div ref={inner} className="wrap contact__inner">
         <p className="marker contact__marker">
           <span className="roman" aria-hidden="true">

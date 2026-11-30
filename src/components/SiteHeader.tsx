@@ -3,6 +3,7 @@ import { nav } from '../data/profile'
 import type { NavId } from '../data/profile'
 import { ResumeButton } from './ResumeButton'
 import { ThemeToggle } from './ThemeToggle'
+import { XrayToggle } from './XrayControls'
 import './site-header.css'
 
 // Sections that light up a nav item even though they have no nav link of their own.
@@ -98,9 +99,7 @@ export function SiteHeader({ linkBase }: { linkBase: '' | '/' }) {
             ))}
           </ul>
           <div className="main-nav__tools">
-            <span className="xray-hint mono" aria-hidden="true">
-              hold SPACE · x-ray
-            </span>
+            <XrayToggle />
             <ResumeButton />
           </div>
         </nav>

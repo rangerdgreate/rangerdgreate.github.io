@@ -1,0 +1,14 @@
+/* Heading decrypt: the scramble layer sits exactly over the real words. */
+.decrypt {
+  position: relative;
+}
+
+.decrypt__fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.decrypt[data-decrypting] .decrypt__real {
+  opacity: 0;
+}

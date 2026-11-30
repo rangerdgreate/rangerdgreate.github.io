@@ -1,4 +1,5 @@
 import { Decrypt } from '../components/Decrypt'
+import { XrayNote } from '../components/XrayNote'
 import { projects } from '../data/projects'
 import './lock.css'
 
@@ -14,6 +15,7 @@ export function Lock() {
         <img className="lock__poster lock__poster--dark" src="/assets/lock-poster-dark.webp" alt="" width={960} height={960} loading="lazy" decoding="async" />
         <img className="lock__poster lock__poster--light" src="/assets/lock-poster-light.webp" alt="" width={960} height={960} loading="lazy" decoding="async" />
       </div>
+      <XrayNote>scene · three.js + React Three Fiber, lazy-loaded after first paint · procedural padlock · bloom on emissive parts only</XrayNote>
       <div className="lock__copy wrap">
         <Decrypt as="h2" id="lock-title" className="lock__title chrome-text" text="Nothing Gets In." />
         <p className="lock__lede">

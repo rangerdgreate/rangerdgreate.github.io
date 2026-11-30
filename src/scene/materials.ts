@@ -1,4 +1,4 @@
-import { Color, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial } from 'three'
+import { AdditiveBlending, Color, DoubleSide, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, ShaderMaterial } from 'three'
 import type { Theme } from '../features/theme'
 
 /** Polished chrome at night ("red team"); brushed steel by day ("blue team"). */
@@ -21,6 +21,44 @@ export const applyChromeTheme = (material: MeshPhysicalMaterial, theme: Theme) =
   }
   material.needsUpdate = true
 }
+
+/**
+ * X-ray shell: a see-through fresnel glow (bright at grazing angles, faint face-on). HDR blue,
+ * so the bloom pass picks it up. Works on plain and instanced meshes.
+ */
+export const createXrayShell = () =>
+  new ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: DoubleSide,
+    blending: AdditiveBlending,
+    toneMapped: false,
+    uniforms: { uOpacity: { value: 0 }, uColor: { value: new Color(0.45, 0.85, 2.4) } },
+    vertexShader: /* glsl */ `
+      varying vec3 vNormal;
+      varying vec3 vView;
+      void main() {
+        vec4 local = vec4(position, 1.0);
+        vec3 objectNormal = normal;
+        #ifdef USE_INSTANCING
+          local = instanceMatrix * local;
+          objectNormal = mat3(instanceMatrix) * objectNormal;
+        #endif
+        vec4 mvPosition = modelViewMatrix * local;
+        vNormal = normalize(normalMatrix * objectNormal);
+        vView = normalize(-mvPosition.xyz);
+        gl_Position = projectionMatrix * mvPosition;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform float uOpacity;
+      uniform vec3 uColor;
+      varying vec3 vNormal;
+      varying vec3 vView;
+      void main() {
+        float rim = pow(1.0 - abs(dot(normalize(vNormal), normalize(vView))), 2.2);
+        gl_FragColor = vec4(uColor * (0.12 + rim * 1.6), (0.06 + rim) * uOpacity);
+      }`,
+  })
 
 export const createKeyholeMaterial = () => new MeshStandardMaterial({ color: '#020306', roughness: 0.45, metalness: 0.2 })
 

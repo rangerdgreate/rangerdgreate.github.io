@@ -7,4 +7,6 @@ import type { Material, MeshPhysicalMaterial } from 'three'
 export type PadlockModelProps = {
   chrome: MeshPhysicalMaterial
   keyhole: Material
+  /** X-ray look: every mesh gets a twin with this see-through shell material. */
+  shell: Material
 }
