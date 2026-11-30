@@ -100,3 +100,60 @@ test('the motion chunk stays small', () => {
   console.log(`motion chunk: ${(size / 1024).toFixed(1)} KB gzipped`)
   expect(size).toBeLessThanOrEqual(70 * 1024)
 })
+
+test.describe('phase 5 scroll effects', () => {
+  test.use({ reducedMotion: 'no-preference', viewport: { width: 1440, height: 900 } })
+
+  test.beforeEach(async ({ page }) => {
+    await skipBoot(page)
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveClass(/lenis/, { timeout: 10_000 })
+  })
+
+  const placeTop = (page: import('@playwright/test').Page, selector: string, fraction: number) =>
+    page.evaluate(
+      ([sel, f]) => {
+        const element = document.querySelector(sel as string)!
+        const top = element.getBoundingClientRect().top + window.scrollY
+        window.scrollTo({ top: top - window.innerHeight * (f as number), behavior: 'instant' })
+      },
+      [selector, fraction] as const,
+    )
+
+  test('the experience timeline draws its line as it scrolls', async ({ page }) => {
+    const timeline = page.locator('.timeline')
+    const progress = () => timeline.evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue('--line-progress')))
+    await placeTop(page, '.timeline', 0.85)
+    await page.waitForTimeout(600)
+    expect(await progress()).toBeLessThan(0.3)
+    await placeTop(page, '.timeline', 0.05)
+    await expect.poll(progress, { timeout: 5000 }).toBeGreaterThan(0.85)
+  })
+
+  test('proof flags flip in when the section arrives', async ({ page }) => {
+    const firstFlag = page.locator('.flag').first()
+    expect(await firstFlag.evaluate((el) => getComputedStyle(el).opacity)).toBe('0')
+    await placeTop(page, '#proof', 0.3)
+    await expect.poll(() => firstFlag.evaluate((el) => getComputedStyle(el).opacity), { timeout: 5000 }).toBe('1')
+    await expect
+      .poll(() => firstFlag.evaluate((el) => getComputedStyle(el).transform), { timeout: 5000 })
+      .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/)
+  })
+
+  test('the signature draws itself at the end of the page', async ({ page }) => {
+    const path = page.locator('.signature path')
+    const offset = () => path.evaluate((el) => parseFloat(getComputedStyle(el).strokeDashoffset))
+    expect(await offset()).toBeGreaterThan(0.9)
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
+    await expect.poll(offset, { timeout: 6000 }).toBeLessThan(0.01)
+  })
+})
+
+test('without motion the timeline, flags and signature are simply complete', async ({ page }) => {
+  await page.goto('/#proof')
+  await expect(page.locator('.flag').first()).toHaveCSS('opacity', '1')
+  expect(await page.locator('.signature path').evaluate((el) => parseFloat(getComputedStyle(el).strokeDashoffset))).toBe(0)
+  expect(
+    await page.locator('.timeline').evaluate((el) => getComputedStyle(el).getPropertyValue('--line-progress').trim()),
+  ).toBe('')
+})

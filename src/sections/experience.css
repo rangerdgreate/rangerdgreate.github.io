@@ -20,6 +20,8 @@
   width: 1px;
   background: linear-gradient(180deg, var(--blue), var(--line) 85%);
   transform-origin: top;
+  /* The motion runtime scrubs --line-progress from 0 to 1; without it the line is whole. */
+  transform: scaleY(var(--line-progress, 1));
 }
 
 .timeline__item {

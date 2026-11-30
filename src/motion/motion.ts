@@ -112,13 +112,79 @@ const xrayPortrait = (): Cleanup => {
   }
 }
 
+/** Experience: the timeline's line draws itself as the section scrolls by. */
+const drawTimeline = (): Cleanup => {
+  const timeline = document.querySelector<HTMLElement>('.timeline')
+  if (!timeline) return () => {}
+  const tween = gsap.fromTo(
+    timeline,
+    { '--line-progress': 0 },
+    {
+      '--line-progress': 1,
+      ease: 'none',
+      scrollTrigger: { trigger: timeline, start: 'top 80%', end: 'bottom 50%', scrub: 0.5 },
+    },
+  )
+  return () => {
+    tween.scrollTrigger?.kill()
+    tween.kill()
+    timeline.style.removeProperty('--line-progress')
+  }
+}
+
+/** Proof: the flag cards flip in, one after another, when the section arrives. */
+const flipFlags = (): Cleanup => {
+  const flags = gsap.utils.toArray<HTMLElement>('.flag')
+  const section = document.getElementById('proof')
+  if (!flags.length || !section) return () => {}
+  gsap.set(flags, { opacity: 0, rotateY: 90, transformPerspective: 900 })
+  const trigger = ScrollTrigger.create({
+    trigger: section,
+    start: 'top 75%',
+    once: true,
+    onEnter: () =>
+      gsap.to(flags, { opacity: 1, rotateY: 0, duration: 0.6, ease: 'expo.out', stagger: 0.12, clearProps: 'transform' }),
+  })
+  return () => {
+    trigger.kill()
+    gsap.killTweensOf(flags)
+    gsap.set(flags, { clearProps: 'opacity,transform' })
+  }
+}
+
+/** Contact: the signature writes itself (an SVG stroke animation) when it comes into view. */
+const drawSignature = (): Cleanup => {
+  const path = document.querySelector<SVGPathElement>('.signature path')
+  if (!path) return () => {}
+  gsap.set(path, { strokeDasharray: 1, strokeDashoffset: 1 })
+  const tween = gsap.to(path, {
+    strokeDashoffset: 0,
+    duration: 1.8,
+    ease: 'power2.inOut',
+    scrollTrigger: { trigger: path.ownerSVGElement ?? path, start: 'top 95%' },
+  })
+  return () => {
+    tween.scrollTrigger?.kill()
+    tween.kill()
+    gsap.set(path, { clearProps: 'strokeDasharray,strokeDashoffset' })
+  }
+}
+
 export const startMotion = (): Cleanup => {
   const lenis = new Lenis({ duration: 1.1, smoothWheel: true })
   lenis.on('scroll', ScrollTrigger.update)
   const tick = (time: number) => lenis.raf(time * 1000)
   gsap.ticker.add(tick)
   gsap.ticker.lagSmoothing(0)
-  const cleanups = [smoothAnchors(lenis), pauseForModal(lenis), explodeLayers(), xrayPortrait()]
+  const cleanups = [
+    smoothAnchors(lenis),
+    pauseForModal(lenis),
+    explodeLayers(),
+    xrayPortrait(),
+    drawTimeline(),
+    flipFlags(),
+    drawSignature(),
+  ]
   ScrollTrigger.refresh()
   return () => {
     for (const cleanup of cleanups) cleanup()
