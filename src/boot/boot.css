@@ -1,0 +1,558 @@
+/* First visit: the head script sets data-boot="pending" and this black layer paints from the
+   very first frame, before any JavaScript. If the boot never starts, it fades on its own. */
+html[data-boot='pending'] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #000;
+  pointer-events: none;
+  animation: boot-failsafe 400ms linear 6s forwards;
+}
+
+@keyframes boot-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* The boot is always "night": it sets its own palette whatever the page theme is. */
+.boot {
+  --bg: #02040a;
+  --text: #dce6f7;
+  --muted: #8ea0bf;
+  --blue: #5b8cff;
+  --red: #ff4d5e;
+  --teal: #3fe0d0;
+  --chrome: linear-gradient(180deg, #ffffff 0%, #dfe5ee 30%, #66707f 58%, #c9d1dc 82%, #eef2f7 100%);
+  --chrome-edge: rgba(220, 230, 247, 0.55);
+  --lock-size: min(21rem, 32vw);
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  color: var(--text);
+  font-family: var(--font-mono);
+  cursor: default;
+}
+
+/* ---------- vault doors ---------- */
+
+.boot__door {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: var(--bg);
+}
+
+.boot__door--top {
+  top: 0;
+}
+
+.boot__door--bottom {
+  bottom: 0;
+}
+
+.boot__door::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--blue);
+  box-shadow:
+    0 0 14px 2px rgb(91 140 255 / 0.85),
+    0 0 48px 6px rgb(91 140 255 / 0.35);
+  opacity: 0;
+  transition: opacity 240ms linear;
+}
+
+.boot__door--top::after {
+  bottom: 0;
+}
+
+.boot__door--bottom::after {
+  top: 0;
+}
+
+.boot[data-stage='doors'] .boot__door {
+  transition: transform 900ms cubic-bezier(0.75, 0, 0.2, 1) 60ms;
+}
+
+.boot[data-stage='doors'] .boot__door::after {
+  opacity: 1;
+}
+
+.boot[data-stage='doors'] .boot__door--top {
+  transform: translateY(-115%);
+}
+
+.boot[data-stage='doors'] .boot__door--bottom {
+  transform: translateY(115%);
+}
+
+/* ---------- CRT screen ---------- */
+
+.boot__screen,
+.boot__granted {
+  position: absolute;
+  inset: 0;
+  transition: opacity 240ms linear;
+}
+
+.boot[data-stage='doors'] .boot__screen,
+.boot[data-stage='doors'] .boot__granted {
+  opacity: 0;
+}
+
+.boot__crt {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse 80% 70% at 50% 42%, #0b1633 0%, var(--bg) 72%);
+  transform-origin: 50% 50%;
+  animation: boot-crt-on 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes boot-crt-on {
+  0% {
+    transform: scale(0.15, 0.004);
+  }
+
+  30% {
+    transform: scale(1, 0.004);
+  }
+
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+/* A white flash fading out stands in for "brightness ×4" while only animating opacity. */
+.boot__flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  pointer-events: none;
+  animation: boot-flash 480ms ease-out both;
+}
+
+@keyframes boot-flash {
+  0%,
+  30% {
+    opacity: 0.95;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.boot__scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.55) 100%);
+}
+
+.boot__hex {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--blue);
+  opacity: 0.16;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+}
+
+.boot__hexdump {
+  margin: 0;
+  padding-left: clamp(1rem, 5vw, 4rem);
+  font: 12px/1.6 var(--font-mono);
+  white-space: pre;
+  animation: boot-hex-scroll 16s linear infinite;
+}
+
+@keyframes boot-hex-scroll {
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+/* ---------- layout ---------- */
+
+.boot__layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 2rem 3rem;
+  width: min(100%, 80rem);
+  height: 100%;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 7vh, 4.5rem) clamp(1.25rem, 6vw, 5rem) clamp(5.5rem, 13vh, 7.5rem);
+}
+
+.boot__terminal {
+  align-self: center;
+  display: grid;
+  gap: 0.6em;
+  font-size: clamp(11px, 1.15vw + 5px, 18px);
+}
+
+.boot__line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  margin: 0;
+  white-space: nowrap;
+  animation: boot-line-in 150ms ease-out both;
+}
+
+@keyframes boot-line-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.boot__prompt {
+  color: var(--blue);
+}
+
+.boot__label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.boot__leader {
+  flex: 1 1 1.5em;
+  min-width: 1.5em;
+  height: 0.9em;
+  background: radial-gradient(circle, currentColor 0.07em, transparent 0.09em) 0 80% / 0.6em 1em repeat-x;
+  opacity: 0.45;
+}
+
+.boot__status {
+  flex: none;
+}
+
+.boot__status--ok {
+  color: var(--teal);
+}
+
+.boot__status--armed {
+  color: var(--red);
+}
+
+.boot__status--progress {
+  color: var(--blue);
+}
+
+.boot__cursor {
+  align-self: center;
+  width: 0.6em;
+  height: 1.1em;
+  background: var(--text);
+  animation: boot-blink 1s steps(1) infinite;
+}
+
+@keyframes boot-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------- padlock ---------- */
+
+.boot__lock {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: var(--lock-size);
+  height: var(--lock-size);
+}
+
+.boot__ring {
+  position: absolute;
+  inset: 0;
+  border: 1px dashed rgb(91 140 255 / 0.6);
+  border-radius: 50%;
+  animation: boot-spin 14s linear infinite;
+}
+
+.boot__ring--b {
+  inset: 13%;
+  border-color: rgb(220 230 247 / 0.4);
+  animation-duration: 9s;
+  animation-direction: reverse;
+}
+
+@keyframes boot-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.boot__padlock {
+  width: 36%;
+  filter: drop-shadow(0 0 18px rgb(91 140 255 / 0.45));
+}
+
+.boot .padlock__shackle {
+  transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.boot[data-stage='granted'] .padlock__shackle,
+.boot[data-stage='doors'] .padlock__shackle {
+  transform: translateY(-18px);
+}
+
+.boot__beam {
+  position: absolute;
+  top: 24%;
+  left: 22%;
+  right: 22%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--blue) 20%, #fff 50%, var(--blue) 80%, transparent);
+  box-shadow: 0 0 16px 3px rgb(91 140 255 / 0.7);
+  animation: boot-beam 1.5s ease-in-out infinite alternate;
+  transition: opacity 150ms linear;
+}
+
+@keyframes boot-beam {
+  to {
+    transform: translateY(calc(var(--lock-size) * 0.5));
+  }
+}
+
+.boot[data-stage='granted'] .boot__beam,
+.boot[data-stage='doors'] .boot__beam {
+  opacity: 0;
+}
+
+.boot__lock-label {
+  position: absolute;
+  bottom: -2.25rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+}
+
+.boot[data-stage='granted'] .boot__lock-label {
+  color: var(--teal);
+}
+
+/* ---------- name + progress ---------- */
+
+.boot__footer {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+}
+
+.boot__name {
+  margin: 0;
+  font-size: clamp(1.05rem, 2.4vw, 1.9rem);
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  white-space: pre;
+}
+
+.boot__progress {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: min(100%, 34rem);
+}
+
+.boot__track {
+  flex: 1;
+  height: 3px;
+  background: rgb(91 140 255 / 0.16);
+}
+
+.boot__bar {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  box-shadow: 0 0 12px 1px rgb(91 140 255 / 0.85);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.boot__percent {
+  width: 4ch;
+  color: var(--blue);
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+/* ---------- access granted ---------- */
+
+.boot__granted {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, rgb(2 4 10 / 0.96) 0%, rgb(2 4 10 / 0.8) 50%, rgb(2 4 10 / 0.4) 100%);
+  transition: opacity 150ms linear;
+}
+
+.boot[data-stage='granted'] .boot__granted {
+  opacity: 1;
+}
+
+.boot__granted-text {
+  position: relative;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 7.5vw, 6.75rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-align: center;
+  animation: boot-jitter 520ms steps(8) both;
+}
+
+.boot__granted-text > span {
+  position: relative;
+  z-index: 1;
+  display: block;
+}
+
+/* RGB-split layer and blue glow layer sit behind the chrome letters. */
+.boot__granted-text::before,
+.boot__granted-text::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: transparent;
+}
+
+.boot__granted-text::before {
+  animation: boot-rgb-split 520ms steps(8) both;
+}
+
+.boot__granted-text::after {
+  text-shadow:
+    0 0 18px rgb(91 140 255 / 0.9),
+    0 0 52px rgb(91 140 255 / 0.5);
+  opacity: 0;
+  animation: boot-glow-in 300ms ease-out 520ms forwards;
+}
+
+@keyframes boot-rgb-split {
+  0% {
+    text-shadow:
+      -10px 0 #ff4d5e,
+      10px 0 #5b8cff;
+  }
+
+  100% {
+    text-shadow:
+      0 0 rgb(255 77 94 / 0),
+      0 0 rgb(91 140 255 / 0);
+  }
+}
+
+@keyframes boot-jitter {
+  0% {
+    transform: translate(-4px, 1px);
+  }
+
+  25% {
+    transform: translate(4px, -1px);
+  }
+
+  50% {
+    transform: translate(-2px, 0);
+  }
+
+  75% {
+    transform: translate(2px, 1px);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes boot-glow-in {
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- controls ---------- */
+
+.boot__controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 1rem clamp(1rem, 4vw, 2.5rem) clamp(1rem, 3vh, 1.75rem);
+  transition: opacity 240ms linear;
+}
+
+.boot[data-stage='doors'] .boot__controls {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.boot__sound,
+.boot__skip {
+  min-height: 2.75rem;
+  padding: 0.4rem 1.1rem;
+  border: 1px solid rgb(220 230 247 / 0.28);
+  border-radius: 999px;
+  background: rgb(2 4 10 / 0.6);
+  color: var(--text);
+  font: 600 0.8rem/1 var(--font-mono);
+  cursor: pointer;
+}
+
+.boot__sound:hover,
+.boot__skip:hover {
+  border-color: var(--blue);
+}
+
+.boot__sound[aria-pressed='true'] {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+@media (max-width: 760px) {
+  .boot {
+    --lock-size: min(11rem, 42vw);
+  }
+
+  .boot__layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 2.5rem;
+    padding-top: clamp(2rem, 8vh, 4rem);
+  }
+
+  .boot__lock {
+    order: -1;
+  }
+}
+
+@media print {
+  .boot {
+    display: none !important;
+  }
+}

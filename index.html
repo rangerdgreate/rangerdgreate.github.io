@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#04060B" />
     <meta name="color-scheme" content="dark light" />
-    <script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('rw.theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.setAttribute('data-theme',t)})()</script>
+    <script>(function(){var d=document.documentElement,t,s='1';try{t=localStorage.getItem('rw.theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.setAttribute('data-theme',t);try{s=sessionStorage.getItem('rw.boot.seen')}catch(e){}if(!s&&location.pathname==='/'&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.setAttribute('data-boot','pending')})()</script>
     <title>Ranger Wagayen · Computer Security student</title>
     <meta
       name="description"

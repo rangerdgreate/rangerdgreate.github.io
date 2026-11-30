@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { existsSync, readFileSync } from 'node:fs'
 import { projects } from '../src/data/projects'
-import { hasNoHorizontalOverflow } from './helpers'
+import { hasNoHorizontalOverflow, skipBoot } from './helpers'
 
 const SECTIONS = ['intro', 'lock', 'about', 'work', 'demos', 'experience', 'tools', 'proof', 'contact']
 const RESUME = 'public/resume/Ranger_Aganon_F_Wagayen_Resume.pdf'
@@ -180,6 +180,7 @@ test('portrait loads at its original proportions', async ({ page }) => {
 test('portrait responds gently to desktop pointer and scroll, and disables motion on mobile', async ({
   page,
 }) => {
+  await skipBoot(page)
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')

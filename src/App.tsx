@@ -1,3 +1,4 @@
+import { BootSequence } from './boot/BootSequence'
 import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
 import { CaseStudyPage } from './pages/CaseStudyPage'
@@ -20,6 +21,7 @@ export function App({ route }: { route: Route }) {
         {route.kind === 'notfound' && <NotFoundPage />}
       </main>
       <SiteFooter linkBase={linkBase} />
+      {route.kind === 'home' && <BootSequence />}
     </>
   )
 }
