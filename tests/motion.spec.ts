@@ -1,0 +1,98 @@
+import { expect, test } from '@playwright/test'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
+import { skipBoot } from './helpers'
+
+const MOTION_CHUNK = /\/assets\/motion-[\w-]+\.js$/
+
+test.describe('motion allowed', () => {
+  test.use({ reducedMotion: 'no-preference' })
+
+  test.beforeEach(async ({ page }) => {
+    await skipBoot(page)
+  })
+
+  test('smooth scrolling starts after first paint and nav links still land on their section', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveClass(/lenis/, { timeout: 10_000 })
+    await page
+      .getByRole('navigation', { name: 'Main navigation' })
+      .getByRole('link', { name: 'work', exact: true })
+      .click()
+    await expect(page).toHaveURL(/#work$/)
+    await expect
+      .poll(() => page.evaluate(() => Math.round(document.getElementById('work')!.getBoundingClientRect().top)), {
+        timeout: 5000,
+      })
+      .toBeLessThan(140)
+  })
+
+  test('the CyberScan layers explode, flag the checks layer, then snap back', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveClass(/lenis/, { timeout: 10_000 })
+    const layers = page.locator('.poster__layers')
+    const scrollToProgress = (fraction: number) =>
+      page.evaluate((f) => {
+        const element = document.querySelector('.poster__layers')!
+        const top = element.getBoundingClientRect().top + window.scrollY
+        const start = top - window.innerHeight * 0.85
+        const end = top + element.getBoundingClientRect().height - window.innerHeight * 0.15
+        window.scrollTo({ top: start + (end - start) * f, behavior: 'instant' })
+      }, fraction)
+    await scrollToProgress(0.3)
+    await expect.poll(() => layers.evaluate((el) => getComputedStyle(el).transform), { timeout: 5000 }).not.toBe('none')
+    await scrollToProgress(0.62)
+    await expect(page.locator('.layer--checks')).toHaveAttribute('data-flagged', 'true', { timeout: 5000 })
+    await scrollToProgress(1)
+    await expect
+      .poll(() => layers.evaluate((el) => getComputedStyle(el).transform), { timeout: 5000 })
+      .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/)
+  })
+
+  test('the about portrait x-ray split follows the scroll', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveClass(/lenis/, { timeout: 10_000 })
+    const figure = page.locator('.portrait-composition')
+    const splitAt = async (block: 'start' | 'end') => {
+      await figure.evaluate((el, b) => el.scrollIntoView({ block: b, behavior: 'instant' }), block)
+      await page.waitForTimeout(700)
+      return figure.evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue('--xray-split')))
+    }
+    const early = await splitAt('end')
+    const late = await splitAt('start')
+    expect(late).toBeGreaterThan(early + 0.2)
+  })
+
+  test('project cards tilt toward the cursor on desktop', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/#work')
+    const card = page.locator('.project-shopora')
+    await card.scrollIntoViewIfNeeded()
+    const box = (await card.boundingBox())!
+    await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.5)
+    await expect
+      .poll(() => card.evaluate((el) => parseFloat(el.style.getPropertyValue('--card-ry'))))
+      .toBeGreaterThan(1)
+  })
+})
+
+test('reduced motion keeps layers flat and never loads the motion chunk', async ({ page }) => {
+  const requests: string[] = []
+  page.on('request', (request) => MOTION_CHUNK.test(request.url()) && requests.push(request.url()))
+  await page.goto('/#work')
+  await page.waitForTimeout(2000)
+  expect(requests).toEqual([])
+  await expect(page.locator('html')).not.toHaveClass(/lenis/)
+  await expect(page.locator('.poster__layers')).toHaveCSS('transform', 'none')
+})
+
+test('the motion chunk stays small', () => {
+  test.skip(!existsSync('dist/assets'), 'Run npm run build first')
+  const chunks = readdirSync('dist/assets').filter((file) => /^motion-.*\.js$/.test(file))
+  expect(chunks).toHaveLength(1)
+  const size = gzipSync(readFileSync(`dist/assets/${chunks[0]}`)).length
+  console.log(`motion chunk: ${(size / 1024).toFixed(1)} KB gzipped`)
+  expect(size).toBeLessThanOrEqual(70 * 1024)
+})
