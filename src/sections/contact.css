@@ -1,0 +1,195 @@
+.contact {
+  padding-bottom: clamp(4rem, 8vw, 6rem);
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+.contact__inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 1.4rem;
+}
+
+.contact__marker {
+  justify-content: center;
+}
+
+.contact__marker::after {
+  display: none;
+}
+
+.contact__title {
+  font-size: clamp(2rem, 9vw, 8rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.contact__lede {
+  margin: 0;
+}
+
+/* Chips sit in a row; on wide screens with motion allowed they orbit slowly (data-orbit). */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  list-style: none;
+}
+
+.chips__item {
+  display: flex;
+}
+
+@property --spin {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.contact__orbit {
+  perspective: 1600px;
+}
+
+/* A circle tilted 70° reads as a flat ellipse; each chip cancels the spin and the tilt to face
+   you. The box is tall enough that the nearest (largest) chip stays inside it. */
+.chips[data-orbit='on'] {
+  --radius: 15rem;
+  --tilt: 70deg;
+  position: relative;
+  display: block;
+  width: min(48rem, 90vw);
+  height: 16.5rem;
+  margin-block: 0 1rem;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt)) rotateZ(var(--spin));
+  animation: chips-orbit 60s linear infinite;
+}
+
+/* The orbit's path: a dashed ring in the same tilted plane. */
+.chips[data-orbit='on']::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--radius) * 2);
+  height: calc(var(--radius) * 2);
+  margin: calc(var(--radius) * -1);
+  border: 1px dashed var(--line-strong);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.chips[data-orbit='on']:hover,
+.chips[data-orbit='on']:focus-within {
+  animation-play-state: paused;
+}
+
+.chips[data-orbit='on'] .chips__item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* Pivot at the item's top-left corner, which sits on the orbit's centre. */
+  transform-origin: 0 0;
+  transform: rotateZ(var(--angle)) translateX(var(--radius)) rotateZ(calc(-1 * var(--angle) - var(--spin)))
+    rotateX(calc(-1 * var(--tilt))) translate(-50%, -50%);
+}
+
+.chips__item--1 {
+  --angle: 90deg;
+}
+
+.chips__item--2 {
+  --angle: 210deg;
+}
+
+.chips__item--3 {
+  --angle: 330deg;
+}
+
+@keyframes chips-orbit {
+  to {
+    --spin: 360deg;
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--step--1);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a.chip:hover,
+button.chip:hover {
+  border-color: var(--blue);
+}
+
+.chip__kind {
+  color: var(--blue);
+  font-size: 0.72rem;
+}
+
+button.chip {
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--step--1);
+}
+
+.contact__mailto {
+  margin: -0.75rem 0 0;
+  font-size: var(--step--1);
+}
+
+/* "Sent" packet after copying the email (positioned and animated from script). */
+.packet {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow:
+    0 0 12px 3px rgb(63 224 208 / 0.8),
+    0 0 30px 8px rgb(63 224 208 / 0.3);
+  pointer-events: none;
+}
+
+.chip--placeholder {
+  border-style: dashed;
+}
+
+.copy-status {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--teal);
+}
+
+.signature {
+  width: min(18rem, 70vw);
+  overflow: visible;
+  margin-top: 1.5rem;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+
+@media print {
+  .contact {
+    display: none !important;
+  }
+}

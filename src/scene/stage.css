@@ -1,0 +1,93 @@
+/* The shared WebGL canvas sits behind the page; content stays above it and keeps its pointer events. */
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--d-3) linear;
+}
+
+html[data-scene='on'][data-scene-visible='true'] .stage {
+  opacity: 1;
+}
+
+html[data-scene='lost'] .stage {
+  display: none;
+}
+
+.scene-labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.scene-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  opacity: 0;
+  translate: 12px -50%;
+  transition: opacity var(--d-2) linear;
+  will-change: transform;
+}
+
+.scene-label::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  background: var(--teal);
+  vertical-align: 1px;
+}
+
+.scene-label[data-side='left'] {
+  translate: calc(-100% - 12px) -50%;
+}
+
+.scene-label--attack::before {
+  background: var(--red);
+}
+
+/* While the 3D scene may still start, its poster isn't shown (or downloaded: hidden lazy
+   images are never fetched). No JavaScript, reduced motion, no WebGL or a lost context
+   all leave the poster in place. */
+html[data-motion='ok']:not([data-scene='off']):not([data-scene='lost']) .lock__poster {
+  display: none;
+}
+
+/* When the 3D scene is running, the static stand-ins step aside. */
+html[data-scene='on'] .lock__stage > * {
+  opacity: 0;
+  transition: opacity var(--d-3) linear;
+}
+
+html[data-scene='on'] .lock {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+html[data-scene='on'] .lock[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+html[data-portrait] .intro__portrait,
+html[data-portrait] .intro__ring {
+  opacity: 0;
+  transition: opacity var(--d-4) var(--ease-out);
+}

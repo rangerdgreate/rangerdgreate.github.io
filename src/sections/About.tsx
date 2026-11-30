@@ -1,80 +1,34 @@
-import { ArrowUpRight, BookOpen, GraduationCap, MapPin, Shield, Users } from 'lucide-react'
-import { SectionHeading } from '../components/SectionHeading'
-import { profile } from '../data/profile'
+import { Decrypt } from '../components/Decrypt'
+import { XrayNote } from '../components/XrayNote'
+import { PortraitFrame } from '../components/PortraitFrame'
+import { aboutFacts, profile } from '../data/profile'
+import './about.css'
 
 export function About() {
   return (
-    <section id="about" className="section section-anchor" aria-labelledby="about-title">
-      <div className="container">
-        <SectionHeading
-          number="01"
-          eyebrow="A little about me"
-          title="Curiosity is where"
-          accent="it starts."
-        />
-        <div className="about-layout">
-          <div className="about-copy lore-tablet" data-reveal>
-            <div className="tablet-rune-bar" aria-hidden="true">
-              <span>❖ PATHFINDER’S LORE</span>
-              <span>CHRONICLE I</span>
-            </div>
-            <h3 id="about-title">
-              A student today.
-              <br />A lifelong learner, always.
-            </h3>
-            <p>
-              I’m a fourth-year BS Information Technology student majoring in Computer Security at{' '}
-              <strong>{profile.university}</strong>. I’m drawn to how technology works—and how we
-              can make it work more securely.
-            </p>
-            <p>
-              My interests span cybersecurity, web application development, networking, Linux
-              systems, security testing, and practical software solutions. I learn through
-              independent projects, academic coursework, and hands-on seminars.
-            </p>
-            <p>
-              I’ve independently built software using{' '}
-              <strong>AI-assisted development workflows</strong>, using these projects to develop my
-              understanding of application structure and development tools. As Project Manager for
-              our group capstone, I also gained experience in planning, coordination, and
-              documentation.
-            </p>
-            <p>
-              I’m now looking for an OJT opportunity to apply what I’ve learned, gain professional
-              experience, and contribute to real IT operations.
-            </p>
-            <a className="text-link" href="#contact">
-              Let’s start a conversation <ArrowUpRight size={16} />
-            </a>
-          </div>
-          <aside className="education-card" data-reveal>
-            <div className="education-top">
-              <GraduationCap size={24} />
-              <span className="eyebrow">
-                <span>❖</span> My education
-              </span>
-            </div>
-            <div className="education-monogram" aria-hidden="true">
-              AU<span>PHINMA EDUCATION</span>
-            </div>
-            <h3>{profile.university}</h3>
-            <p>{profile.degree}</p>
-            <div className="education-details">
-              <span>
-                <Shield size={17} /> Major in Computer Security
-              </span>
-              <span>
-                <BookOpen size={17} /> Fourth-Year Student
-              </span>
-              <span>
-                <MapPin size={17} /> PHINMA AU
-              </span>
-            </div>
-            <div className="education-bottom">
-              <Users size={17} />
-              <span>Capstone Project Manager</span>
-            </div>
-          </aside>
+    <section id="about" className="section about" aria-labelledby="about-title">
+      <XrayNote>image · WebP srcset (640 / 1122 px), lazy · the x-ray half is a CSS filter on the same file</XrayNote>
+      <div className="wrap about__grid">
+        <PortraitFrame />
+        <div className="about__copy">
+          <p className="marker">
+            <span className="roman" aria-hidden="true">
+              I
+            </span>
+            <span>
+              <span aria-hidden="true">· </span>Hi, I’m Ranger
+            </span>
+          </p>
+          <Decrypt as="h2" id="about-title" className="title-xl chrome-text" text="The defender behind the lock." />
+          <p className="lede">{profile.introduction}</p>
+          <dl className="facts">
+            {aboutFacts.map((fact) => (
+              <div key={fact.label} className="facts__item">
+                <dt className="label">{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
     </section>

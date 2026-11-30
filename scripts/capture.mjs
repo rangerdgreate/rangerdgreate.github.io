@@ -1,25 +1,32 @@
+// QA screenshots of the production preview (run `npm run preview` first).
+// Usage: node scripts/capture.mjs [outDir]
 import { chromium } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 
-mkdirSync('artifacts', { recursive: true })
+const out = process.argv[2] || 'artifacts/screens'
+const base = process.env.CAPTURE_URL || 'http://127.0.0.1:4173'
+mkdirSync(out, { recursive: true })
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'msedge' })
 try {
-  const page = await browser.newPage({
-    viewport: { width: 1440, height: 1000 },
-    reducedMotion: 'reduce',
-    deviceScaleFactor: 1,
-  })
-  await page.goto('http://127.0.0.1:4173')
-  await page.evaluate(() => document.fonts.ready)
-  await page.screenshot({ path: 'artifacts/desktop.png', fullPage: true })
-  await page.screenshot({ path: 'artifacts/desktop-hero.png' })
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.screenshot({ path: 'artifacts/mobile.png', fullPage: true })
-  await page.screenshot({ path: 'artifacts/mobile-hero.png' })
-  await page.setViewportSize({ width: 1200, height: 630 })
-  await page.goto('http://127.0.0.1:4173/assets/social-preview.svg')
-  await page.screenshot({ path: 'public/assets/social-preview.png' })
-  console.log('Saved desktop/mobile QA screenshots and the social preview PNG.')
+  for (const theme of ['dark', 'light']) {
+    for (const [name, viewport] of [
+      ['desktop', { width: 1440, height: 900 }],
+      ['mobile', { width: 390, height: 844 }],
+    ]) {
+      const page = await browser.newPage({ viewport, colorScheme: theme, reducedMotion: 'reduce', deviceScaleFactor: 1 })
+      await page.goto(base)
+      await page.evaluate(() => document.fonts.ready)
+      await page.screenshot({ path: `${out}/${name}-${theme}-full.png`, fullPage: true })
+      await page.screenshot({ path: `${out}/${name}-${theme}-top.png` })
+      if (name === 'desktop') {
+        await page.goto(`${base}/work/shopora/`)
+        await page.evaluate(() => document.fonts.ready)
+        await page.screenshot({ path: `${out}/case-${theme}.png`, fullPage: true })
+      }
+      await page.close()
+    }
+  }
+  console.log(`Saved screenshots to ${out}`)
 } finally {
   await browser.close()
 }

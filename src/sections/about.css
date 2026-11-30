@@ -1,0 +1,153 @@
+.about__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2.5rem, 6vw, 5rem);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .about__grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+.about__copy {
+  display: grid;
+  gap: 1.4rem;
+}
+
+.about__copy .lede {
+  margin: 0;
+}
+
+/* Portrait: chrome corner frame, tilts toward the cursor (usePortraitMotion). */
+.portrait-composition {
+  margin: 0;
+  justify-self: center;
+  width: min(100%, 26rem);
+  perspective: 1100px;
+}
+
+.portrait-tilt {
+  --bracket: 26px;
+  --bracket-color: var(--text);
+  padding: 14px;
+  transform: none;
+  transform-style: preserve-3d;
+}
+
+.portrait-composition[data-motion='enabled'] .portrait-tilt {
+  transform: rotateX(var(--portrait-rotate-x, 0deg)) rotateY(var(--portrait-rotate-y, 0deg));
+}
+
+.portrait-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1122 / 1402;
+  object-fit: cover;
+  background: var(--surface);
+}
+
+.portrait-media {
+  position: relative;
+  overflow: hidden;
+}
+
+/* No JavaScript (the head script never set data-theme): the <noscript> copy shows the photo,
+   so hide the script-loaded image and the x-ray layer, which would stay empty. */
+html:not([data-theme]) .portrait-photo[data-src],
+html:not([data-theme]) .portrait-xray {
+  display: none;
+}
+
+/* Transform-only wipe: the clip box slides right while its image slides left by the same amount. */
+.portrait-xray {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: translateX(calc(var(--xray-split, 0.5) * 100%));
+}
+
+.portrait-xray__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) invert(1) contrast(1.35) brightness(0.9);
+  transform: translateX(calc(var(--xray-split, 0.5) * -100%));
+}
+
+.portrait-xray::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--blue);
+  /* Hue and saturation from the blue, light and dark from the inverted photo. */
+  mix-blend-mode: color;
+}
+
+.portrait-xray::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  width: 2px;
+  background: var(--blue);
+  box-shadow: 0 0 14px 3px rgb(91 140 255 / 0.75);
+}
+
+.portrait-light {
+  position: absolute;
+  inset: 14px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--portrait-light-x, 50%) var(--portrait-light-y, 30%),
+    rgb(255 255 255 / 0.14),
+    transparent 55%
+  );
+  mix-blend-mode: soft-light;
+}
+
+.portrait-caption {
+  margin-top: 0.9rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.facts {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 640px) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .facts__item:nth-child(odd) {
+    border-right: 1px solid var(--line);
+    padding-right: 1.5rem;
+  }
+
+  .facts__item:nth-child(even) {
+    padding-left: 1.5rem;
+  }
+}
+
+.facts__item {
+  display: grid;
+  gap: 0.35rem;
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.facts__item dd {
+  color: var(--text);
+}
+
+@media print {
+  .about {
+    display: none !important;
+  }
+}

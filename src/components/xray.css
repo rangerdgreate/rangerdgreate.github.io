@@ -1,0 +1,142 @@
+/* ---------- X-ray mode ---------- */
+
+/* Blueprint film that follows the scan line down the screen. */
+.xray-film {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgb(91 140 255 / 0.07) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(90deg, rgb(91 140 255 / 0.07) 0 1px, transparent 1px 32px),
+    rgb(91 140 255 / 0.05);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform var(--d-3) var(--ease-cam);
+}
+
+html[data-xray='on'] .xray-film {
+  transform: scaleY(1);
+}
+
+.xray-scan {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 46;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--blue) 12%, #fff 50%, var(--blue) 88%, transparent);
+  box-shadow:
+    0 0 18px 4px rgb(91 140 255 / 0.7),
+    0 0 60px 12px rgb(91 140 255 / 0.25);
+  opacity: 0;
+}
+
+html[data-xray='on'] .xray-scan {
+  animation: xray-sweep var(--d-3) var(--ease-cam) forwards;
+}
+
+@keyframes xray-sweep {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  92% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(100vh);
+  }
+}
+
+/* What the page looks like under x-ray. */
+html[data-xray='on'] .portrait-xray,
+html[data-xray='on'] .portrait-xray__img {
+  transform: none;
+}
+
+html[data-xray='on'] :is(.project-card, .flag, .demo, .layer, .tool-tile, .facts__item) {
+  outline: 1px dashed color-mix(in srgb, var(--blue) 70%, transparent);
+  outline-offset: 3px;
+}
+
+/* Annotations: small notes about how each part is built and secured. */
+.xray-note {
+  position: absolute;
+  top: calc(var(--header-h) + 0.75rem);
+  right: var(--gutter);
+  z-index: 47;
+  max-width: min(24rem, calc(100% - 2 * var(--gutter)));
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  border: 1px dashed var(--blue);
+  background: var(--bg);
+  color: var(--blue);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition:
+    opacity var(--d-2) linear,
+    transform var(--d-2) var(--ease-out),
+    visibility 0s linear var(--d-2);
+}
+
+.section > .xray-note {
+  top: 1.25rem;
+}
+
+html[data-xray='on'] .xray-note {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: var(--xray-delay, 0ms), var(--xray-delay, 0ms), 0s;
+}
+
+/* Floating toggle for phones and tablets (the nav pill lives in the menu there). */
+.xray-fab {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 48;
+  display: none;
+  min-width: 3.5rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--blue);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--blue);
+  font: 600 0.75rem/1 var(--font-mono);
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+}
+
+.xray-fab[aria-pressed='true'],
+.xray-hint[aria-pressed='true'] {
+  background: var(--blue);
+  color: var(--bg);
+}
+
+@media (max-width: 999.98px) {
+  .xray-fab {
+    display: grid;
+    place-items: center;
+  }
+}
+
+@media print {
+  .xray-film,
+  .xray-scan,
+  .xray-fab,
+  .xray-note {
+    display: none !important;
+  }
+}

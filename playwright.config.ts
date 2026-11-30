@@ -11,5 +11,6 @@ export default defineConfig({
     channel: process.env.PLAYWRIGHT_CHANNEL || 'msedge',
     headless: true,
     reducedMotion: 'reduce',
+    colorScheme: 'dark',
   },
 })
