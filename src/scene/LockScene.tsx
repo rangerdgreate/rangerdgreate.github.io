@@ -7,7 +7,7 @@ import type { Theme } from '../features/theme'
 import type { SceneBus } from './bus'
 import { Chains } from './Chains'
 import { LOCK_POS, SHIELD_RADIUS } from './layout'
-import { createGlow, PALETTE } from './materials'
+import { createGlow, PALETTE, setGlowColor } from './materials'
 import { NetworkGlobe } from './NetworkGlobe'
 import { Padlock } from './padlock/Padlock'
 
@@ -64,6 +64,13 @@ export function LockScene({ bus, theme, chrome, keyhole, labels }: LockSceneProp
     },
     [effects],
   )
+
+  useEffect(() => {
+    setGlowColor(effects.shield.material as MeshBasicMaterial, 'blue', theme)
+    setGlowColor(effects.shockwave.material as MeshBasicMaterial, 'blue', theme)
+    setGlowColor(effects.trail.material as MeshBasicMaterial, 'red', theme)
+    setGlowColor(effects.spark.material as MeshBasicMaterial, 'red', theme)
+  }, [effects, theme])
 
   const scratch = useMemo(() => ({ point: new Vector3(), matrix: new Matrix4() }), [])
 

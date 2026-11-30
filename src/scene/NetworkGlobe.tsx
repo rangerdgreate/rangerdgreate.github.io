@@ -19,7 +19,7 @@ import {
 import type { RefObject } from 'react'
 import type { Theme } from '../features/theme'
 import { GLOBE_RADIUS } from './layout'
-import { createGlow, PALETTE } from './materials'
+import { createGlow, PALETTE, setGlowColor } from './materials'
 
 type ProjectNode = { name: string; lat: number; lon: number; attack?: boolean }
 
@@ -118,14 +118,17 @@ export function NetworkGlobe({ theme, labels, active }: GlobeProps) {
     group.add(new Points(fillerGeometry, fillerMaterial))
 
     const nodeGeometry = new SphereGeometry(0.11, 16, 12)
-    network.projects.forEach((position, index) => {
+    const nodeMaterials = network.projects.map((position, index) => {
       const [r, g, b] = PROJECT_NODES[index]!.attack ? PALETTE.red : PALETTE.cyan
-      const node = new Mesh(nodeGeometry, createGlow(r, g, b))
+      const material = createGlow(r, g, b)
+      const node = new Mesh(nodeGeometry, material)
       node.position.copy(position)
       group.add(node)
+      return material
     })
 
-    const packets = new InstancedMesh(new SphereGeometry(0.05, 8, 6), createGlow(...PALETTE.cyan), PACKETS)
+    const packetMaterial = createGlow(...PALETTE.cyan)
+    const packets = new InstancedMesh(new SphereGeometry(0.05, 8, 6), packetMaterial, PACKETS)
     packets.frustumCulled = false
     group.add(packets)
     const routes = Array.from({ length: PACKETS }, (_, i) => ({
@@ -134,7 +137,7 @@ export function NetworkGlobe({ theme, labels, active }: GlobeProps) {
       offset: (i * 0.61) % 1,
       reverse: i % 2 === 1,
     }))
-    return { group, wireMaterial, linkMaterial, fillerMaterial, packets, routes }
+    return { group, wireMaterial, linkMaterial, fillerMaterial, nodeMaterials, packetMaterial, packets, routes }
   }, [network])
 
   useEffect(() => {
@@ -143,6 +146,10 @@ export function NetworkGlobe({ theme, labels, active }: GlobeProps) {
     parts.linkMaterial.color.copy(colors.link)
     parts.fillerMaterial.color.copy(colors.wire)
     parts.wireMaterial.opacity = theme === 'dark' ? 0.16 : 0.22
+    parts.nodeMaterials.forEach((material, index) =>
+      setGlowColor(material, PROJECT_NODES[index]!.attack ? 'red' : 'cyan', theme),
+    )
+    setGlowColor(parts.packetMaterial, 'cyan', theme)
   }, [parts, theme])
 
   // One DOM label per project node (aria-hidden: the section lists the projects as text).

@@ -32,12 +32,13 @@ const STUDIOS: Record<Theme, { walls: [number, number, number]; panels: Panel[] 
     ],
   },
   light: {
-    walls: [0.5, 0.51, 0.55],
+    walls: [0.16, 0.17, 0.2],
     panels: [
       { color: [0.95, 0.95, 0.95], size: [12, 3], position: [0, 9, 2] },
       { color: [0.8, 0.8, 0.84], size: [4, 11], position: [-9, 1, 4] },
-      { color: [0.55, 0.65, 0.9], size: [3, 11], position: [9, 0, -2] },
+      { color: [0.5, 0.58, 0.8], size: [3, 11], position: [9, 0, -2] },
       { color: [0.9, 0.9, 0.92], size: [5, 5], position: [3, 3, 9] },
+      { color: [0.78, 0.79, 0.83], size: [16, 4], position: [0, 1.5, 9] },
     ],
   },
 }

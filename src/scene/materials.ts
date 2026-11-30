@@ -33,3 +33,16 @@ export const PALETTE = {
   blue: [0.5, 0.85, 2.6] as const,
   red: [3.2, 0.35, 0.45] as const,
 }
+
+export type GlowName = keyof typeof PALETTE
+
+// Glow only reads on a dark sky; by day the same signals are drawn as ink (no bloom).
+const DAY_PALETTE: Record<GlowName, string> = { cyan: '#086A63', blue: '#2A52C9', red: '#B01C30' }
+
+export const setGlowColor = (material: MeshBasicMaterial, name: GlowName, theme: Theme) => {
+  if (theme === 'light') material.color.set(DAY_PALETTE[name])
+  else {
+    const [r, g, b] = PALETTE[name]
+    material.color.setRGB(r, g, b)
+  }
+}
