@@ -55,14 +55,18 @@ test.describe('motion allowed', () => {
     await page.goto('/')
     await expect(page.locator('html')).toHaveClass(/lenis/, { timeout: 10_000 })
     const figure = page.locator('.portrait-composition')
-    const splitAt = async (block: 'start' | 'end') => {
-      await figure.evaluate((el, b) => el.scrollIntoView({ block: b, behavior: 'instant' }), block)
+    // The sweep runs while the portrait's top travels from 75% to 15% of the viewport height.
+    const splitWithTopAt = async (fraction: number) => {
+      await figure.evaluate((el, f) => {
+        const top = el.getBoundingClientRect().top + window.scrollY
+        window.scrollTo({ top: top - window.innerHeight * f, behavior: 'instant' })
+      }, fraction)
       await page.waitForTimeout(700)
       return figure.evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue('--xray-split')))
     }
-    const early = await splitAt('end')
-    const late = await splitAt('start')
-    expect(late).toBeGreaterThan(early + 0.2)
+    const early = await splitWithTopAt(0.72)
+    const late = await splitWithTopAt(0.12)
+    expect(late).toBeGreaterThan(early + 0.5)
   })
 
   test('project cards tilt toward the cursor on desktop', async ({ page }) => {

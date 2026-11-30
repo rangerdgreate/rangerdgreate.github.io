@@ -41,17 +41,27 @@ export function Work() {
             </p>
             <ProjectLinks project={poster} />
           </div>
-          <ol className="poster__layers" aria-label="How a CyberScan scan flows">
-            {LAYERS.map((layer, index) => (
-              <li key={layer.name} className={`layer layer--${layer.name}`}>
-                <span className="layer__index mono" aria-hidden="true">
-                  0{index + 1}
-                </span>
-                <span className="layer__name">{layer.name}</span>
-                <span className="layer__detail">{layer.detail}</span>
-              </li>
-            ))}
-          </ol>
+          {/* On scroll (Phase 4 motion) the stack explodes into 3D, a red scan beam passes through
+              and flags the checks layer, then it snaps back. Static and readable without it. */}
+          <div className="poster__stack">
+            <ol className="poster__layers" aria-label="How a CyberScan scan flows">
+              {LAYERS.map((layer, index) => (
+                <li key={layer.name} className={`layer layer--${layer.name}`}>
+                  <span className="layer__index mono" aria-hidden="true">
+                    0{index + 1}
+                  </span>
+                  <span className="layer__name">{layer.name}</span>
+                  <span className="layer__detail">{layer.detail}</span>
+                  {layer.name === 'checks' && (
+                    <span className="layer__flag mono" aria-hidden="true">
+                      ⚑ flagged
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
+            <span className="poster__beam" aria-hidden="true" />
+          </div>
         </article>
 
         <ul className="cards" aria-label="More projects">

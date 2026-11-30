@@ -48,6 +48,48 @@
   background: var(--surface);
 }
 
+.portrait-media {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Transform-only wipe: the clip box slides right while its image slides left by the same amount. */
+.portrait-xray {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: translateX(calc(var(--xray-split, 0.5) * 100%));
+}
+
+.portrait-xray__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) invert(1) contrast(1.35) brightness(0.9);
+  transform: translateX(calc(var(--xray-split, 0.5) * -100%));
+}
+
+.portrait-xray::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--blue);
+  /* Hue and saturation from the blue, light and dark from the inverted photo. */
+  mix-blend-mode: color;
+}
+
+.portrait-xray::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  width: 2px;
+  background: var(--blue);
+  box-shadow: 0 0 14px 3px rgb(91 140 255 / 0.75);
+}
+
 .portrait-light {
   position: absolute;
   inset: 14px;

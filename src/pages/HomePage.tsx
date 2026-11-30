@@ -2,6 +2,8 @@ import { About } from '../sections/About'
 import { Contact } from '../sections/Contact'
 import { Demos } from '../sections/Demos'
 import { Experience } from '../sections/Experience'
+import { CaseStudyModal } from '../components/CaseStudyModal'
+import { MotionHost } from '../motion/MotionHost'
 import { SceneHost } from '../scene/SceneHost'
 import { Intro } from '../sections/Intro'
 import { Lock } from '../sections/Lock'
@@ -24,6 +26,8 @@ export function HomePage() {
       <Contact />
       <ResumeSummary />
       <SceneHost />
+      <MotionHost />
+      <CaseStudyModal />
     </>
   )
 }

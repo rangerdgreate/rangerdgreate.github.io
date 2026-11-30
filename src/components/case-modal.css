@@ -1,0 +1,90 @@
+html {
+  scrollbar-gutter: stable;
+}
+
+html.modal-open {
+  overflow: hidden;
+}
+
+.case-modal {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--body);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.case-modal::backdrop {
+  background: var(--scrim);
+  backdrop-filter: blur(6px);
+}
+
+.case-modal__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100% - 2 * var(--gutter), 72rem);
+  margin: clamp(1rem, 4vh, 3rem) auto;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  box-shadow: 0 40px 120px rgb(0 0 0 / 0.45);
+}
+
+/* The "fly-in": the panel arrives from depth while the clicked card leans toward the viewer. */
+.case-modal[open] .case-modal__panel {
+  animation: case-fly-in var(--d-3) var(--ease-out) both;
+}
+
+@keyframes case-fly-in {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) translateZ(-260px) translateY(24px);
+  }
+}
+
+[data-flying='true'] {
+  transform: perspective(900px) translateZ(90px);
+  opacity: 0.35;
+  transition:
+    transform var(--d-3) var(--ease-out),
+    opacity var(--d-2) linear;
+}
+
+/* Sticky in the dialog's scroll, overlapping the head instead of narrowing the whole article. */
+.case-modal__close {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 2;
+  align-self: flex-end;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.5rem -0.5rem calc(-2.75rem + 0.5rem) 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.case-modal__close:hover {
+  border-color: var(--blue);
+}
+
+/* Only the lines that sit beside the close button make room for it. */
+.case-modal .case-study__meta,
+.case-modal .case-study__title {
+  padding-right: 3rem;
+}
+
+.case-modal .case-study__title {
+  font-size: var(--step-3);
+}

@@ -69,3 +69,16 @@ test('the page passes axe with a case study open', async ({ page }) => {
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(result.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) }))).toEqual([])
 })
+
+test('a dialog the browser closes natively leaves the page in a clean state', async ({ page }) => {
+  await page.goto('/#work')
+  const opener = page.getByRole('link', { name: 'Case study: Shopora', exact: true })
+  await opener.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.evaluate(() => document.querySelector('dialog')!.close())
+  await expect(page).toHaveURL(/\/#work$/)
+  await expect(page.locator('html')).not.toHaveClass(/modal-open/)
+  await expect(opener).toBeFocused()
+  await opener.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+})

@@ -1,4 +1,6 @@
+import { useRef } from 'react'
 import type { Project } from '../data/projects'
+import { useTilt } from '../hooks/useTilt'
 import { RichText } from './RichText'
 
 export function ExternalLink({ href, label, context }: { href: string; label: string; context: string }) {
@@ -35,8 +37,11 @@ export function ProjectLinks({ project, withCaseStudy = true }: { project: Proje
 
 export function ProjectCard({ project }: { project: Project }) {
   const titleId = `${project.id}-title`
+  const card = useRef<HTMLElement>(null)
+  useTilt(card)
   return (
     <article
+      ref={card}
       className={`project-card project-${project.id}${project.tone === 'attack' ? ' project-card--attack' : ''}`}
       aria-labelledby={titleId}
     >

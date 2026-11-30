@@ -1,3 +1,8 @@
+/* The exploded 3D stack may lean past the edges; never let it cause horizontal scrolling. */
+.work {
+  overflow-x: clip;
+}
+
 .work .marker {
   margin-bottom: clamp(2.5rem, 5vw, 4rem);
 }
@@ -30,7 +35,7 @@
     grid-area: copy;
   }
 
-  .poster__layers {
+  .poster__stack {
     grid-area: layers;
   }
 }
@@ -67,11 +72,57 @@
   font-size: var(--step--1);
 }
 
-/* The four layers. Phase 4 explodes these in 3D on scroll; here they sit as a flat stack. */
+/* The four layers. The motion runtime explodes them in 3D on scroll; without it they stay flat. */
+.poster__stack {
+  position: relative;
+  perspective: 1400px;
+}
+
 .poster__layers {
   display: grid;
   gap: 0.6rem;
   list-style: none;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+}
+
+.poster__layers .layer {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.poster__beam {
+  position: absolute;
+  top: 0;
+  left: -6%;
+  right: -6%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--red) 15%, #fff 50%, var(--red) 85%, transparent);
+  box-shadow:
+    0 0 14px 2px rgb(255 77 94 / 0.8),
+    0 0 40px 8px rgb(255 77 94 / 0.3);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.layer__flag {
+  position: absolute;
+  top: 0.9rem;
+  right: 1rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--red);
+  color: var(--red);
+  font-size: 0.72rem;
+  opacity: 0;
+  transition: opacity var(--d-2) linear;
+}
+
+.layer--checks[data-flagged='true'] {
+  border-color: var(--red);
+}
+
+.layer--checks[data-flagged='true'] .layer__flag {
+  opacity: 1;
 }
 
 .layer {
@@ -161,6 +212,10 @@
 .project-card .project-links {
   margin-top: auto;
   padding-top: 0.5rem;
+}
+
+.project-card[data-tilt='on'] {
+  transform: perspective(900px) rotateX(var(--card-rx, 0deg)) rotateY(var(--card-ry, 0deg));
 }
 
 .project-card--attack {

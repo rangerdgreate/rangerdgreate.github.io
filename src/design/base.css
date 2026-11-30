@@ -81,6 +81,24 @@ dd {
   color: var(--bg);
 }
 
+/* Lenis smooth scrolling (added by the motion runtime) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
 /* ---------- utilities ---------- */
 
 .sr-only {

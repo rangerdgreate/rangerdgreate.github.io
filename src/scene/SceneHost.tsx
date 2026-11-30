@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { ComponentType } from 'react'
 import { BOOT_DONE_EVENT } from '../boot/bootState'
+import { whenIdle } from '../features/idle'
 import { readTheme } from '../features/theme'
 import type { Theme } from '../features/theme'
 import { createSceneBus } from './bus'
@@ -12,16 +13,6 @@ import './stage.css'
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
 const pageTop = (element: HTMLElement) => element.getBoundingClientRect().top + window.scrollY
-
-/** After first paint, when the browser is idle: the 3D chunk must never compete with content. */
-const whenIdle = (task: () => void) => {
-  const schedule = () => {
-    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(task, { timeout: 1500 })
-    else setTimeout(task, 200)
-  }
-  if (document.readyState === 'complete') schedule()
-  else window.addEventListener('load', schedule, { once: true })
-}
 
 /** Connects page input (scroll, pointer, drag, theme, boot) to the scene and scene events back to the page. */
 const connect = (bus: SceneBus) => {
