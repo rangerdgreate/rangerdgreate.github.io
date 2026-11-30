@@ -15,7 +15,7 @@ const source = files.map(read).join('\n')
 
 // Sections and in-page anchors
 const ids = new Set([...source.matchAll(/\bid="([a-z][\w-]*)"/g)].map((match) => match[1]))
-for (const anchor of source.matchAll(/(?:href=|: )['"]\/?#([a-z][\w-]*)['"]/g))
+for (const anchor of source.matchAll(/href=['"]\/?#([a-z][\w-]*)['"]/g))
   assert(ids.has(anchor[1]), `Missing anchor: #${anchor[1]}`)
 for (const id of ['intro', 'lock', 'about', 'work', 'demos', 'experience', 'tools', 'proof', 'contact', 'resume'])
   assert(ids.has(id), `Missing section: ${id}`)

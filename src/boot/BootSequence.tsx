@@ -4,6 +4,7 @@ import { bootSound } from './bootAudio'
 import { BOOT, BOOT_LINES, BOOT_NAME } from './bootConfig'
 import type { BootLine } from './bootConfig'
 import { BOOT_DONE_EVENT, BOOT_EVENT, markBootSeen, prefersReducedMotion } from './bootState'
+import { loadPortraitPoints, loadSceneModule, sceneSupported } from '../scene/loader'
 import { createLoadTracker, imageReady } from './loadTracker'
 import type { LoadTracker } from './loadTracker'
 import { scrambleTo } from './scramble'
@@ -15,12 +16,13 @@ type Stage = 'crt' | 'terminal' | 'granted' | 'doors'
 const LATE_START_MS = 5000
 const HEX_ROWS = 40
 
-/** Assets the boot waits for. Later phases add the 3D chunk here. */
-export type BootAssets = (tracker: LoadTracker) => void
-
-const trackPageAssets: BootAssets = (tracker) => {
+/** What the progress bar waits for: fonts, the intro photo, and (when it will run) the 3D chunk. */
+const trackPageAssets = (tracker: LoadTracker) => {
   tracker.track('fonts', 1, document.fonts?.ready ?? Promise.resolve())
   tracker.track('portrait', 0.5, imageReady(document.querySelector<HTMLImageElement>('.intro__portrait img')))
+  if (!sceneSupported()) return
+  tracker.track('scene', 3, loadSceneModule())
+  tracker.track('points', 1, loadPortraitPoints())
 }
 
 export function BootSequence() {

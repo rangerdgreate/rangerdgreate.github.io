@@ -1,0 +1,97 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
+import type { RefObject } from 'react'
+import { BackgroundGlow } from './BackgroundGlow'
+import type { SceneBus } from './bus'
+import { CameraRig } from './CameraRig'
+import { Effects } from './Effects'
+import { createEnvironment } from './environment'
+import { FOV } from './layout'
+import { loadPortraitPoints } from './loader'
+import { LockScene } from './LockScene'
+import { applyChromeTheme, createChrome, createKeyholeMaterial } from './materials'
+import { ParticlePortrait } from './ParticlePortrait'
+import type { PortraitPoints } from './points'
+
+export type StageProps = { bus: SceneBus; onContextLost: () => void }
+
+/** Entry of the lazy 3D chunk: one fixed WebGL canvas behind the page, plus its HTML labels. */
+export function Stage({ bus, onContextLost }: StageProps) {
+  const labels = useRef<HTMLDivElement>(null)
+  const [points, setPoints] = useState<PortraitPoints | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    loadPortraitPoints()
+      .then((loaded) => alive && setPoints(loaded))
+      .catch(() => {
+        // Without particle data the lock scene still runs; the duotone photo stays in the intro.
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  return (
+    <div className="stage" aria-hidden="true">
+      <Canvas
+        flat
+        dpr={[1, 2]}
+        camera={{ fov: FOV, near: 0.1, far: 200, position: [0, 0, 12] }}
+        gl={{ antialias: false, alpha: false, stencil: false, powerPreference: 'high-performance' }}
+        onCreated={({ gl }) =>
+          gl.domElement.addEventListener('webglcontextlost', (event) => {
+            event.preventDefault()
+            onContextLost()
+          })
+        }
+      >
+        <SceneContents bus={bus} points={points} labels={labels} />
+      </Canvas>
+      <div className="scene-labels" ref={labels} />
+    </div>
+  )
+}
+
+type ContentsProps = { bus: SceneBus; points: PortraitPoints | null; labels: RefObject<HTMLDivElement | null> }
+
+function SceneContents({ bus, points, labels }: ContentsProps) {
+  const { gl, scene, setFrameloop } = useThree()
+  const [theme, setTheme] = useState(bus.theme)
+  const chrome = useMemo(createChrome, [])
+  const keyhole = useMemo(createKeyholeMaterial, [])
+
+  useEffect(() => bus.on('theme', () => setTheme(bus.theme)), [bus])
+
+  useEffect(() => {
+    applyChromeTheme(chrome, theme)
+    const environment = createEnvironment(gl, theme)
+    scene.environment = environment
+    return () => environment.dispose()
+  }, [chrome, gl, scene, theme])
+
+  // Render only while a 3D section is on screen (and the context is alive).
+  useEffect(() => {
+    const update = () => setFrameloop(!bus.lost && (bus.visible.intro || bus.visible.lock) ? 'always' : 'never')
+    update()
+    return bus.on('visibility', update)
+  }, [bus, setFrameloop])
+
+  useEffect(() => {
+    bus.emit('ready')
+    return () => {
+      chrome.dispose()
+      keyhole.dispose()
+    }
+  }, [bus, chrome, keyhole])
+
+  return (
+    <>
+      <BackgroundGlow theme={theme} />
+      <CameraRig bus={bus} />
+      {points && <ParticlePortrait points={points} bus={bus} theme={theme} />}
+      <LockScene bus={bus} theme={theme} chrome={chrome} keyhole={keyhole} labels={labels} />
+      <Effects bus={bus} />
+    </>
+  )
+}
