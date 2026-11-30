@@ -14,8 +14,18 @@ const app = (
   </StrictMode>
 )
 
-// Production pages arrive pre-rendered and hydrate; the Vite dev server serves an empty root.
-if (container.hasChildNodes()) hydrateRoot(container, app)
-else createRoot(container).render(app)
+let started = false
+const start = () => {
+  if (started) return
+  started = true
+  // Production pages arrive pre-rendered and hydrate; the Vite dev server serves an empty root.
+  if (container.hasChildNodes()) hydrateRoot(container, app)
+  else createRoot(container).render(app)
+  announceFlag()
+}
 
-announceFlag()
+// The pre-rendered HTML is already the finished page: let the browser paint it first (first and
+// largest contentful paint), then hydrate. rAF + setTimeout runs right after that first frame;
+// the plain timer covers background tabs, where rAF doesn't fire.
+requestAnimationFrame(() => setTimeout(start, 0))
+setTimeout(start, 120)

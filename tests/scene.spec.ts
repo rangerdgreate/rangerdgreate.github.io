@@ -65,16 +65,16 @@ test('the boot waits for the 3D chunk but proceeds when it stalls', async ({ pag
 })
 
 test('falls back to the poster when WebGL is unavailable', async ({ page }) => {
+  // The page no longer probes for a WebGL context up front (that cost a long task on every
+  // visit); the real renderer's failure is caught and the poster takes over.
   const errors = collectErrors(page)
-  const stageRequests: string[] = []
-  page.on('request', (request) => STAGE_CHUNK.test(request.url()) && stageRequests.push(request.url()))
   await page.addInitScript(disableWebGL)
   await skipBoot(page)
   await page.goto('/')
-  await expect(page.locator('html')).toHaveAttribute('data-scene', 'off')
+  await expect(page.locator('html')).toHaveAttribute('data-scene', 'off', { timeout: 15_000 })
   await centerLock(page)
   await expect(page.locator('.lock__poster:visible')).toHaveCount(1)
-  expect(stageRequests).toEqual([])
+  await expect(page.locator('.stage canvas')).toHaveCount(0)
   expect(errors).toEqual([])
 })
 

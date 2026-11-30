@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Decrypt } from '../components/Decrypt'
 import { XrayNote } from '../components/XrayNote'
-import { Placeholder } from '../components/RichText'
+import { RichText } from '../components/RichText'
 import { profile } from '../data/profile'
 import './contact.css'
 
@@ -10,6 +10,9 @@ const SIGNATURE_PATH =
   'M14 62 C22 30 40 16 46 30 C52 44 30 66 24 58 C40 48 58 40 64 56 C68 66 76 50 86 52 C94 54 96 64 106 58 ' +
   'C114 52 118 44 126 54 C132 62 140 50 150 48 C160 46 162 66 172 58 C182 50 188 58 198 54 C206 51 214 46 222 50 ' +
   'M34 80 C96 72 170 68 246 60'
+
+/** profile.linkedin stays "[LinkedIn URL]" (shown as a placeholder) until a real profile URL is set. */
+const LINKEDIN_URL = /^https:\/\/(?:www\.)?linkedin\.com\/in\/[\w-]+\/?$/
 
 const ORBIT_QUERY = '(min-width: 900px) and (prefers-reduced-motion: no-preference)'
 const REDUCED_QUERY = '(prefers-reduced-motion: reduce)'
@@ -103,9 +106,16 @@ export function Contact() {
               </a>
             </li>
             <li className="chips__item chips__item--3">
-              <span className="chip chip--placeholder">
-                <span className="chip__kind mono">LinkedIn</span> <Placeholder>LinkedIn URL</Placeholder>
-              </span>
+              {LINKEDIN_URL.test(profile.linkedin) ? (
+                <a className="chip" href={profile.linkedin} target="_blank" rel="noopener noreferrer">
+                  <span className="chip__kind mono">LinkedIn</span> {profile.shortName}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              ) : (
+                <span className="chip chip--placeholder">
+                  <span className="chip__kind mono">LinkedIn</span> <RichText text={profile.linkedin} />
+                </span>
+              )}
             </li>
           </ul>
         </div>

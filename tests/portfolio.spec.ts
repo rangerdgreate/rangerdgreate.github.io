@@ -166,8 +166,9 @@ test('portrait loads at its original proportions', async ({ page }) => {
   await expect(photo).toBeVisible()
   await expect(photo).toHaveAttribute('width', '1122')
   await expect(photo).toHaveAttribute('height', '1402')
+  // The photo loads as it nears the viewport, so wait for its pixels rather than checking once.
+  await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
   await expect(photo).toHaveJSProperty('complete', true)
-  expect(await photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
   expect(await photo.evaluate((image: HTMLImageElement) => image.currentSrc)).toMatch(
     /ranger-portrait-(640|1122)\.webp$/,
   )

@@ -36,3 +36,12 @@ test('the 404 page renders without JavaScript', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Access denied')
   await expect(page.getByRole('link', { name: /Return home/ })).toHaveAttribute('href', '/')
 })
+
+test('the About portrait still shows without JavaScript', async ({ page }) => {
+  await page.goto('/#about')
+  const photos = page.getByRole('img', { name: /Professional portrait of Ranger Aganon F. Wagayen/ })
+  await expect(photos.filter({ visible: true })).toHaveCount(1)
+  await expect
+    .poll(() => photos.filter({ visible: true }).evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0)
+})

@@ -31,15 +31,21 @@ export function BootSequence() {
 
   useEffect(() => {
     const root = document.documentElement
+    let frame = 0
     if (root.dataset.boot === 'pending') {
       if (performance.now() > LATE_START_MS || prefersReducedMotion()) delete root.dataset.boot
-      else setRun(1)
+      // Mount the boot's layers two frames after the first paint (the CSS black layer covers that
+      // moment): the page paints before any heavy animated full-screen layers exist.
+      else frame = requestAnimationFrame(() => (frame = requestAnimationFrame(() => setRun(1))))
     }
     const replay = () => {
       if (!prefersReducedMotion()) setRun((current) => current + 1)
     }
     window.addEventListener(BOOT_EVENT, replay)
-    return () => window.removeEventListener(BOOT_EVENT, replay)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener(BOOT_EVENT, replay)
+    }
   }, [])
 
   return (
@@ -84,10 +90,17 @@ function BootRun({ onStatus, onDone }: { onStatus: (status: string) => void; onD
     callbacks.current.onStatus('Loading portfolio')
     trackPageAssets(tracker)
 
+    // Only touch the DOM when something visibly changed: rewriting identical text every frame
+    // costs a text layout and paint per frame for nothing.
+    const shown = { name: '', percent: '', bar: -1 }
     const draw = (progress: number, elapsed: number) => {
-      name.textContent = scrambleTo(BOOT_NAME, progress, seed + Math.floor(elapsed / 70))
-      bar.style.transform = `scaleX(${progress})`
+      const nextName = scrambleTo(BOOT_NAME, progress, seed + Math.floor(elapsed / 70))
+      if (nextName !== shown.name) name.textContent = shown.name = nextName
+      const barValue = Math.round(progress * 1000) / 1000
+      if (barValue !== shown.bar) bar.style.transform = `scaleX(${(shown.bar = barValue)})`
       const percent = `${Math.round(progress * 100)}%`
+      if (percent === shown.percent) return
+      shown.percent = percent
       for (const element of root.querySelectorAll<HTMLElement>('[data-percent]')) element.textContent = percent
     }
 

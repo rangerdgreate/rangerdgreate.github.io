@@ -10,10 +10,10 @@ export function Intro() {
       <div className="intro__stage" aria-hidden="true">
         <div className="intro__portrait">
           <img
-            src="/assets/ranger-portrait-640.webp"
+            src="/assets/intro-portrait-480.webp"
             alt=""
-            width={640}
-            height={800}
+            width={480}
+            height={600}
             fetchPriority="high"
             decoding="async"
           />

@@ -48,7 +48,6 @@ h4 {
 
 p {
   margin: 0 0 1em;
-  text-wrap: pretty;
 }
 
 a {
@@ -284,6 +283,10 @@ html.lenis body {
 .section {
   position: relative;
   padding-block: clamp(5rem, 10vw, 9rem);
+  /* Below-the-fold sections skip layout and paint until they near the viewport (their text stays
+     in the DOM and the accessibility tree). "auto" remembers each section's real size once seen. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1000px;
 }
 
 .section-head {
@@ -332,6 +335,13 @@ h2.marker {
   background-size: calc(100% / 12) 100%;
   opacity: 0.55;
   mask-image: linear-gradient(180deg, #000 0%, transparent 100%);
+}
+
+/* "Pause animations" (nav): freeze everything that loops on its own. */
+html[data-paused='on'] *,
+html[data-paused='on'] *::before,
+html[data-paused='on'] *::after {
+  animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

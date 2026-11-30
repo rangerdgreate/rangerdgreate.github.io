@@ -186,7 +186,17 @@ export const startMotion = (): Cleanup => {
     drawSignature(),
   ]
   ScrollTrigger.refresh()
+  // Sections render lazily (content-visibility), so the page's height settles as you scroll:
+  // re-measure every trigger whenever it changes.
+  let refreshTimer = 0
+  const resizeObserver = new ResizeObserver(() => {
+    window.clearTimeout(refreshTimer)
+    refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 150)
+  })
+  resizeObserver.observe(document.body)
   return () => {
+    resizeObserver.disconnect()
+    window.clearTimeout(refreshTimer)
     for (const cleanup of cleanups) cleanup()
     gsap.ticker.remove(tick)
     lenis.destroy()

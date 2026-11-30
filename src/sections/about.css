@@ -53,6 +53,13 @@
   overflow: hidden;
 }
 
+/* No JavaScript (the head script never set data-theme): the <noscript> copy shows the photo,
+   so hide the script-loaded image and the x-ray layer, which would stay empty. */
+html:not([data-theme]) .portrait-photo[data-src],
+html:not([data-theme]) .portrait-xray {
+  display: none;
+}
+
 /* Transform-only wipe: the clip box slides right while its image slides left by the same amount. */
 .portrait-xray {
   position: absolute;

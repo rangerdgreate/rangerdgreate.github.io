@@ -1,246 +1,171 @@
-# Ranger Wagayen · Personal Portfolio
+# Ranger Wagayen · Portfolio
 
-A complete React, TypeScript, and Vite portfolio for **Ranger Aganon F. Wagayen**, a fourth-year BS Information Technology student majoring in Computer Security at PHINMA Araullo University. Built for OJT and internship applications, with a navy-and-cyan design, original CSS/SVG illustrations, and accessible interactions.
+The personal portfolio of **Ranger Aganon F. Wagayen**, a 4th-year BS Information Technology student majoring in Computer Security at PHINMA Araullo University. The design is "gothic chrome × security": a dark, chrome-lettered page built around a padlock that the visitor unlocks by scrolling. It has an x-ray mode, a hidden terminal and one capture-the-flag easter egg.
 
-**Target GitHub repository:** `rangerdgreate/rangerdgreate.github.io`
+Live at **https://rangerdgreate.github.io/**, deployed from `main` by GitHub Actions.
 
-**Intended public address:** https://rangerdgreate.github.io/
+Stack: React 19, TypeScript, Vite. Every route is pre-rendered to static HTML, then hydrated. The 3D scene uses three.js through React Three Fiber, and scroll motion uses GSAP ScrollTrigger with Lenis. Tests use Playwright and axe-core.
 
-**Deployment status:** GitHub Pages publishes `main` using the existing workflow. Check [GitHub Actions](https://github.com/rangerdgreate/rangerdgreate.github.io/actions) for the current deployment result.
+## Run it
 
-The local Git repository uses `main`, with `origin` configured for the intended portfolio repository. The implementation is committed locally; authenticate and push when ready.
-
-## Run locally
-
-Use Node.js **22.12 or newer** (Node 22 is selected in `.nvmrc` and the deployment workflow).
+Node.js 22.12 or newer (`.nvmrc` pins 22).
 
 ```sh
 npm ci
-npm run dev
+npm run dev          # http://127.0.0.1:5173/
 ```
 
-Open the Local URL printed by Vite, normally http://127.0.0.1:5173/. No environment variables, credentials, database, or backend are needed.
-
-To serve the actual production build:
+The production build, which is what the tests run against:
 
 ```sh
-npm run build
-npm run preview
+npm run build        # typecheck, client build, SSR build, pre-render with CSP
+npm run preview      # http://127.0.0.1:4173/
 ```
 
-The preview normally runs at http://127.0.0.1:4173/. It is a local verification server, not a production hosting service.
+No environment variables, accounts, backend or database are needed.
 
-## Project structure
+## What's on the page
+
+Sections, top to bottom: **Intro** (particle portrait), **Lock** (the 3D padlock that unlocks on scroll), **About**, **Work** (six projects, each with a case study), **Demos** (before/after scan and "hack this" input), **Experience**, **Tools**, **Proof** (certificates), **Contact**, then a printable **Resume summary**.
+
+| Feature | How to reach it | Where it lives |
+| --- | --- | --- |
+| Boot sequence | First visit to `/` per session, motion allowed. Skippable with any key or click. | `src/boot/` |
+| 3D scene | Loads after first paint. Skipped under reduced motion or without WebGL; when paused it only redraws on scroll. | `src/scene/` |
+| Scroll motion | Camera flight, scan beams, drawn timeline. Off under reduced motion. | `src/motion/` |
+| X-ray mode | Hold <kbd>Space</kbd>, or use the x-ray pill (a floating button on phones) | `src/features/xray.ts` |
+| Terminal | Press <kbd>`</kbd> or <kbd>~</kbd>, then type `help` | `src/features/terminal/` |
+| Flag | Hidden in an HTML comment and a console message. `flag <value>` in the terminal starts red team mode. | `src/features/easterEgg.ts`, `redTeam.ts` |
+| Pause animations | Pause button in the header. Stops the boot, CSS loops and the 3D animation; the choice is remembered. | `src/features/motionPause.ts` |
+| Theme | Dark (red team) and light (blue team). Follows the system until changed. | `src/features/theme.ts` |
+| Case studies | Click a project card (opens a modal); each also has its own page at `/work/<id>/` | `src/components/CaseStudy*.tsx`, `src/pages/` |
+
+## Fill in the placeholders
+
+Anything in **[square brackets]** is a placeholder. It renders on the page as a visible bracketed label so it can't be mistaken for real content. Nothing on the site is made up: no invented stats, quotes or dates. `npm run check:content` lists the placeholders that are still open.
+
+| Placeholder | File |
+| --- | --- |
+| [LinkedIn URL] | `src/data/profile.ts` (`linkedin`). Use a `https://www.linkedin.com/in/...` URL; the contact chip becomes a link automatically. |
+| [YEAR] (×2) | `src/data/profile.ts` |
+| [next learning topic] | `src/data/profile.ts` |
+| [What I learned — your words] | `src/data/projects.ts`: one constant, used by every project. Give each project its own text. |
+| [CyberScan build time], [X weeks] | `src/data/projects.ts`, `src/sections/Work.tsx` |
+| WebSentry: [Your role on WebSentry], [WebSentry features — add when ready], [The problem WebSentry solves — your words], [How WebSentry itself is secured — your words] | `src/data/projects.ts` |
+| WebGuard: [How the honeypot was deployed and isolated — your words] | `src/data/projects.ts` |
+| RAVEN: [Your role on RAVEN], [RAVEN features — add when ready], [Context note — who RAVEN was built for and what can be shown publicly], [The problem RAVEN solves — your words], [How RAVEN handles data and access — your words] | `src/data/projects.ts` |
+| Stellar: [Security takeaways from the workshop — your words] | `src/data/projects.ts` |
+| [project screenshot] | `src/components/CaseStudy.tsx`. Add sanitized screenshots only: no tokens, customer data or private source. |
+
+## Replace the stand-ins
+
+**Signature.** The contact section draws a stand-in scribble (`SIGNATURE_PATH` in `src/sections/Contact.tsx`). To use your real signature, sign on white paper, photograph it, trace it to a single SVG path (Inkscape: Path → Trace Bitmap, then simplify), and paste the `d` value into `SIGNATURE_PATH`. Keep the `viewBox` at `0 0 260 96`, or update it to match.
+
+**Padlock model.** The padlock is built in code (`src/scene/padlock/ProceduralPadlock.tsx`). `Padlock.tsx` is the place to swap in a modelled one: add a model id and a component that loads your `.glb` and accepts the same props (`PadlockModelProps` in `types.ts`). Keep the file small (under about 300 KB, Draco-compressed). Then re-run `node scripts/capture-poster.mjs` so the no-WebGL poster matches.
+
+**Resume PDF.** Put the approved resume at exactly `public/resume/Ranger_Aganon_F_Wagayen_Resume.pdf` and rebuild. The build checks that the file exists and starts with a PDF signature; only then do the download buttons appear. Until then the page offers the printable resume summary.
+
+**Portrait.** The source photo is `public/assets/ranger-portrait.png`, kept unchanged. After replacing it with another approved photo, regenerate everything made from it:
+
+```sh
+node scripts/optimize-portrait.mjs      # About section WebP copies (640, 1122)
+node scripts/make-intro-image.mjs       # intro duotone base (480×600, the page's LCP image)
+node scripts/make-portrait-points.mjs   # particle data for the 3D portrait
+```
+
+**Certificates.** Put the unmodified official badge images in `public/assets/certificates/` and point the matching entry in `src/data/credentials.ts` at them. Keep titles, dates and verification URLs exactly as issued.
+
+**CyberScan live demo.** Once the demo is hosted somewhere public, run `npm run connect:cyberscan -- https://your-demo-host/`. It checks the host's health endpoint and demo mode, then writes `src/data/liveDemos.ts`.
+
+**Social preview.** `public/assets/social-preview.png` (1200 × 630, the image shown when the link is shared) and its source `social-preview.svg` still show the previous design. Replace both with new artwork at the same size. No script regenerates the PNG any more.
+
+## Project layout
 
 ```text
-.github/workflows/deploy.yml   GitHub Pages build and deployment
-public/
-  assets/
-    certificates/             Optional original, issued badge images
-    fonts/                    Self-hosted Latin fonts and original OFL licenses
-    favicon.svg               Original monogram
-    social-preview.svg        Editable original social artwork
-    social-preview.png        1200 × 630 sharing image
-  resume/                     Add the real resume PDF here
-  robots.txt
-  sitemap.xml
-  .nojekyll
+index.html                 head script (theme, boot, pause flags before first paint), font preloads
 src/
-  components/                 Navigation, terminal, cards, project dialog, headings
-  data/
-    profile.ts                Personal information, navigation, skills
-    projects.ts               Reusable project data and type
-    credentials.ts            Exact Oracle titles, dates, verification URLs
-  sections/                   Hero, About, Skills, Projects, Credentials, Resume, Contact
-  styles/                     Global responsive styles and font declarations
-  App.tsx
-  main.tsx
+  entry-client.tsx         hydrates after first paint
+  entry-server.tsx         renders each route for pre-rendering
+  pages/                   home, case-study and 404 pages
+  sections/                one component + stylesheet per page section
+  components/              header, footer, cards, case-study modal, decrypting headings, toggles
+  boot/                    boot sequence, sounds (off by default), load tracking
+  scene/                   3D stage: padlock, chains, network globe, particle portrait, bloom
+  motion/                  GSAP + Lenis scroll motion, loaded on idle
+  features/                theme, x-ray, pause, terminal, red team mode, flag, input attack detection
+  data/                    profile, projects, credentials, live demos: the content lives here
+  design/                  tokens, base styles, fonts
 scripts/
-  check-content.mjs           Public content and configuration safeguards
-  check-links.mjs             Optional network reachability checks
-  capture.mjs                 Browser screenshots and social PNG generation
-  vendor-fonts.mjs            Optional font download/refresh helper
-tests/portfolio.spec.ts       Browser, keyboard, responsive, and axe checks
-playwright.config.ts
-vite.config.ts
-package.json
-package-lock.json             Reproducible dependency resolution
+  prerender.mjs            writes every route to dist/, inlines CSS, adds the CSP with hashes
+  check-content.mjs        content and security guards (see below)
+  check-links.mjs          optional: checks external links over the network
+  capture.mjs              desktop/mobile screenshots into artifacts/
+  capture-poster.mjs       posters of the 3D lock for no-WebGL / reduced-motion / no-JS visitors
+  contrast.mjs             WCAG contrast of every text/background token pair, both themes
+  make-*.mjs, optimize-portrait.mjs   image and particle-data generators (outputs are committed)
+  vendor-fonts.mjs         refreshes the self-hosted fonts and their licenses
+tests/                     Playwright specs; tests/unit/ for pure functions
+.github/workflows/deploy.yml
 ```
 
-`dist/` is the generated website. `node_modules/`, `.npm-cache/`, screenshots in `artifacts/`, and local environment files are ignored by Git.
+`dist/`, `node_modules/` and `artifacts/` are generated and ignored by Git.
 
-## Edit content
+## Checks
 
-### Portrait hero
-
-The hero uses the supplied professional photo at `public/assets/ranger-portrait.png`, preserved unchanged. Responsive WebP copies retain its composition and proportions. After replacing the original with an approved photograph, run `node scripts/optimize-portrait.mjs` to regenerate those copies; update the width, height, aspect ratio, and responsive filenames if the new image dimensions differ.
-
-`src/components/Portrait.tsx` renders the image, `src/styles/portrait.css` controls the cinematic entrance and framing, and `src/hooks/usePortraitMotion.ts` adds restrained desktop pointer and scroll motion. Animation uses native CSS and one on-demand animation frame loop, without an additional runtime animation dependency. Tilt and parallax are disabled on small screens, touch pointers, and reduced-motion preferences; reduced motion also removes entrance effects. The existing sections and interactions are unchanged.
-
-- Change personal information, the email address, interests, skills, and career objective in `src/data/profile.ts`.
-- About text and other section-specific copy live in `src/sections/`.
-- Update page titles, descriptions, canonical URL, and Open Graph tags in `index.html` if the identity or public URL changes. Update `public/robots.txt` and `public/sitemap.xml` when changing the domain.
-- Colors, typography, layouts, motion, responsive rules, and print styles live in `src/styles/global.css`. Fonts are served locally; there are no runtime Google Fonts requests.
-- The site uses hash navigation instead of client-side routes, so no GitHub Pages router fallback is needed.
-
-### Add a project
-
-Add an object conforming to `Project` in `src/data/projects.ts`:
-
-```ts
-{
-  id: 'my-project',
-  name: 'My Project',
-  fullName: 'My Project — A descriptive title',
-  category: 'Project category',
-  role: 'Your accurate contribution',
-  summary: 'A concise, factual public overview.',
-  technologies: ['Technology'],
-  features: ['Confirmed feature or contribution'],
-  note: 'Relevant context and limitations.',
-  visibility: 'Private',
-}
-```
-
-Set `training: true` for Training & Exploration. Public projects can use `visibility: 'Public'` and a real `repository` URL. Omit `repository` for private projects. The first non-training project is featured. Unknown project IDs receive a generic illustration; add an icon mapping in `ProjectCard.tsx` if desired.
-
-All illustrations are labeled as concepts. They do not represent actual application screenshots. To add real screenshots later, place approved, sanitized images in `public/assets/`, extend the project type with an optional image field, and render it with descriptive alt text in `ProjectCard.tsx`. Do not publish private source, group materials, tokens, credentials, customer data, or sensitive information visible in screenshots.
-
-### Add original certificate images
-
-1. Place the unmodified official badge images in `public/assets/certificates/`.
-2. Add `image: '/assets/certificates/your-official-badge.png'` to the matching entry in `src/data/credentials.ts`.
-3. Keep the issued title, date, name, and Oracle verification URL accurate.
-
-The current award icons are generic interface decoration, not fabricated Oracle badge images. The original certificates use **Ranger Wagayen**; the site explicitly explains this name variation. Oracle verification links remain available without uploaded images.
-
-### Add the resume PDF
-
-Upload the actual approved resume to exactly:
-
-```text
-public/resume/Ranger_Aganon_F_Wagayen_Resume.pdf
-```
-
-Restart the development server or rebuild after adding the file. `vite.config.ts` checks the file exists and begins with a PDF signature at build time. Only then do **Download Resume** and **Download My Resume** appear. Merely changing a data flag is not sufficient.
-
-Without the PDF, the hero links to the on-page summary. The Resume section offers **Print Resume Summary** and an email request link. Printing displays the resume summary and contact information; it does not claim to be an uploaded original resume. Your browser’s print dialog can save that summary as a PDF.
-
-## Validation
+These are the same checks CI runs, plus the browser tests:
 
 ```sh
 npm run typecheck
+npm run build
 npm run check:content
-npm run build
-npm run check:links
-npm audit
+npm test             # needs `npm run preview` running in another terminal
 ```
 
-`check:content` verifies required sections and literal internal anchors, secure new-tab link configuration, exclusion of private repository URLs, the resume download guard, three well-formed official credential links, the root Vite base, compiled Pages artifact configuration, and common secret patterns. This is a focused safeguard, not a complete security audit.
+`check:content` verifies sections and anchors, safe external links, that no private repository is linked, the resume guard, credentials, that every built page has a CSP and no inline styles, `security.txt`, and common secret patterns. It also prints the open placeholders.
 
-`check:links` makes public HTTP requests to the GitHub profile, the Stellar repository, and the three Oracle URLs. It exits unsuccessfully for unreachable or blocked URLs and labels rate limiting or forbidden responses for manual checking. HTTP success establishes reachability, not credential authenticity or project functionality. Email links are configured with `mailto:`; sending email was not tested.
+`npm test` runs 112 tests in installed Microsoft Edge. To use Playwright's Chromium instead, run `npx playwright install chromium` and set `PLAYWRIGHT_CHANNEL=chromium`. The tests cover:
 
-### Browser tests
+- **Content.** Content, navigation, case-study pages and the modal.
+- **Interactive features.** Theme, boot (including skip and replay), x-ray, terminal and flag, pause, demos.
+- **Accessibility.** axe WCAG 2.1 AA scans on desktop, mobile and the open modal; keyboard use; focus restoration; reduced motion.
+- **Fallbacks.** No JavaScript, no WebGL, WebGL context loss, 3D bundle budget.
+- **Security.** CSP with no violations on any route; no request to another origin, even with the 3D scene loaded.
+- **Layout.** No horizontal overflow from 320 to 1440 px.
 
-Serve a current production build on port 4173 in one terminal:
+One test, the CyberScan live demo, only runs when `CYBERSCAN_DEMO_TEST_URL` is set.
 
-```sh
-npm run build
-npm run preview
-```
+`npm run contrast` prints contrast ratios for both themes. `npm audit` reported 0 vulnerabilities on 30 November 2026.
 
-Then run in another terminal:
+## Performance and fallbacks
 
-```sh
-npm test
-```
+- The page is complete as static HTML. JavaScript adds the boot, motion and 3D on top.
+- Budgets: 3D code ≤ 250 KB gzipped (currently about 214 KB), checked by a test. Motion code is about 52 KB and loads when the browser is idle.
+- The 3D scene builds in stages: the portrait and background first, and the padlock, chains and bloom on first scroll (or after 12 s). Quality steps down automatically when the frame rate drops.
+- Fallbacks: **reduced motion** gives static posters and no boot or scroll animation. **No WebGL**, or a failed renderer, gives the poster. **WebGL context lost** gives the poster. **No JavaScript** keeps all content, including the About portrait. **Paused** skips the boot, freezes CSS loops and redraws the 3D scene only on scroll.
 
-The default browser is installed Microsoft Edge. To use Playwright Chromium instead, install it and set `PLAYWRIGHT_CHANNEL=chromium`:
+Lighthouse mobile (simulated throttling, median of 5 runs, 30 November 2026):
 
-```sh
-npx playwright install chromium
-```
+| | Performance | LCP | TBT | CLS | Accessibility | Best practices | SEO |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| This version, Edge with GPU | 96 | 2.4 s | 11 ms | 0.008 | 100 | 100 | 100 |
+| This version, headless Edge | 80 | 2.5 s | 596 ms | 0.006 | 100 | 100 | 100 |
 
-PowerShell:
+Headless browsers raster the page on a software GPU, and on a first visit that adds a one-off stall of about 0.5 s. It doesn't happen in a normal browser window. PageSpeed Insights also runs headless, so it may show the lower figure.
 
-```powershell
-$env:PLAYWRIGHT_CHANNEL = 'chromium'
-npm test
-```
+## Security
 
-macOS / Linux:
+- Content-Security-Policy on every page: `default-src 'self'`; scripts and the inlined stylesheet are allowed only by SHA-256 hash; `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`. No inline `style=""` attributes (styles are set through the CSSOM).
+- `<meta name="referrer" content="no-referrer">` on every page. External links use `rel="noopener noreferrer"`.
+- No third-party requests: fonts are self-hosted, and there's no analytics or CDN.
+- `/.well-known/security.txt` expires on 29 November 2027. Renew the `Expires` date before then.
+- GitHub Pages can't set response headers, so the CSP is a `<meta>` tag. That's why `frame-ancestors` isn't included: browsers ignore it in a meta tag.
 
-```sh
-PLAYWRIGHT_CHANNEL=chromium npm test
-```
+## Deploy
 
-The seven test groups cover rendered content and links; all four dialogs with Escape and focus restoration; mobile navigation and the active indicator; horizontal overflow at 320, 390, 768, 1024, and 1440 pixels; automated WCAG A/AA checks for desktop, mobile, and an open dialog; reduced motion; print visibility; portrait image loading and proportions; the completed cinematic entrance; desktop pointer and scroll motion; and disabling portrait motion on mobile. Automated accessibility checks complement manual review and do not establish full WCAG conformance.
+Pushing to `main` runs `.github/workflows/deploy.yml`: `npm ci`, then `check:content`, then `build`, then it uploads `dist/` to GitHub Pages. Repository Settings → Pages → Source must be **GitHub Actions**. Vite's `base` is `/` because this is a user site.
 
-With the preview running, `npm run capture` saves full-page desktop/mobile screenshots under ignored `artifacts/` and regenerates `public/assets/social-preview.png` from the SVG. Update the SVG first when changing the sharing artwork. `node scripts/vendor-fonts.mjs` refreshes the chosen fonts and original licenses; it is not needed for normal development or deployment.
-
-### Checks completed during implementation
-
-- Dependencies installed and locked; TypeScript and production build passed.
-- Content/configuration safeguards passed.
-- All five browser test groups passed in headless Microsoft Edge.
-- Desktop and mobile screenshots were reviewed.
-- Automated axe WCAG A/AA scans reported no violations in the tested desktop, mobile, and dialog states.
-- GitHub profile, public Stellar repository, and all three Oracle URLs returned HTTP 200.
-- `npm audit` reported zero known vulnerabilities across production and development dependencies at the time of implementation.
-- No original resume, official badge images, actual project screenshots, WebGuard documentation, or private project source was present. No private source was imported.
-- GitHub publication was not completed; no live deployment success is claimed.
-
-## Publish to GitHub Pages
-
-The workflow follows the [Vite GitHub Pages deployment guidance](https://vite.dev/guide/static-deploy.html#github-pages). Vite uses `base: '/'` because this is the user site, not a project subdirectory. The workflow installs from the lockfile with `npm ci`, checks public content, type-checks and builds, uploads only `dist/` with the official Pages artifact action, and deploys it with the official Pages deployment action. Deployments run on pushes to `main` and can be started manually. Permissions are scoped by job, and the Pages concurrency group avoids overlapping deployments.
-
-Remaining account actions:
-
-1. Sign in to GitHub as **rangerdgreate**. Create the public repository **rangerdgreate.github.io** if it does not already exist. For a new repository, leave it empty instead of initializing a README or other files remotely.
-2. In that repository, open **Settings → Pages → Build and deployment → Source**, and select **GitHub Actions**.
-3. Authenticate local Git using GitHub Desktop or your credential manager. Do not put a token into source files, the remote URL, or chat.
-4. From this workspace, inspect `git status` and `git remote -v`. The intended origin is `https://github.com/rangerdgreate/rangerdgreate.github.io.git`. Commit any new edits, then push:
-
-```sh
-git push -u origin main
-```
-
-5. Open the repository’s **Actions** tab. Wait for **Deploy portfolio to GitHub Pages** and both its build/deploy jobs to succeed. If needed, use **Run workflow** on `main` after configuring Pages.
-6. Open the URL reported by the successful deployment. The intended address is **https://rangerdgreate.github.io/**. That address is not confirmed live until GitHub finishes deploying.
-
-If copying this source into another directory without Git metadata, initialize and connect it first:
-
-```sh
-git init -b main
-git add .
-git commit -m "Build professional cybersecurity portfolio"
-git remote add origin https://github.com/rangerdgreate/rangerdgreate.github.io.git
-git push -u origin main
-```
-
-If the remote already contains commits, fetch and review that history before integrating these files. Do not force-push over existing work.
-
-### Deployment troubleshooting
-
-| Symptom                                                       | Check                                                                                                                                                                  |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Repository not found / authentication required                | Confirm the signed-in account, repository spelling, repository existence, and write access.                                                                            |
-| Pages returns 404                                             | Confirm the exact repository name, GitHub Actions as the Pages source, a successful deploy job, and the URL reported by GitHub.                                        |
-| Blank page or missing scripts/styles                          | Keep `base: '/'` for this user site. Deploy the artifact from `dist/`, not `src/` or the root `index.html`. Check the browser console and network panel.               |
-| `npm ci` reports lockfile mismatch                            | Run `npm install` locally after editing dependencies, then commit both package files.                                                                                  |
-| Node engine error                                             | Use Node 22.12+; the supplied workflow uses Node 22.                                                                                                                   |
-| Workflow cannot deploy / environment protection blocks it     | Check Pages source settings, Actions policy, the `github-pages` environment’s allowed branches, and the deploy job’s `pages: write` and `id-token: write` permissions. |
-| Workflow does not start                                       | Push to `main`, check Actions are enabled, or run it manually.                                                                                                         |
-| Resume still displays the fallback                            | Check the exact filename, casing, PDF signature, tracked file, and rebuild. GitHub filenames are case-sensitive.                                                       |
-| Local Windows sandbox blocks Vite parent-directory resolution | Run the build in a terminal with normal read access to the project’s parent directories. The source configuration does not need changing.                              |
-| Sharing preview appears old                                   | Confirm the PNG is committed and deployed, then allow the sharing platform’s cache to refresh.                                                                         |
+Rollback: the tag `v1-before-redesign` marks the last version before this redesign. To roll back, revert the merge commit on `main`; don't force-push.
 
 ## Content boundaries
 
-CyberScan is a solo AI-assisted project for authorized assessments, with findings requiring validation. Shopora is a solo demonstration with simulated electronic payments. WebGuard is a group capstone where Ranger served as Project Manager. Stellar / Soroban is a guided seminar activity; its frontend and smart contract examples are not claimed to be one verified integrated application. The three private project repositories are not linked or included. No employment history, GPA, graduation date, phone number, LinkedIn profile, production deployment, or unsupported security accomplishment has been invented.
-
----
-
-Original repository README (preserved from the initial remote commit):
-
-# rangerdgreate.github.io
+CyberScan is a solo AI-assisted project for authorized assessments, and its findings need validation. Shopora is a solo demonstration with simulated payments. WebGuard is a group capstone, an OpenCanary honeypot deployment, where Ranger was Project Manager. Stellar / Soroban was a guided seminar activity. Private project repositories aren't linked or included. No employment history, GPA, graduation date, phone number or security accomplishment has been invented.

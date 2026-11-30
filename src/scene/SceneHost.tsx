@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import type { ComponentType } from 'react'
 import { BOOT_DONE_EVENT } from '../boot/bootState'
 import { whenIdle } from '../features/idle'
+import { PAUSE_EVENT, readPaused } from '../features/motionPause'
 import { RED_TEAM_EVENT } from '../features/redTeam'
 import { readTheme } from '../features/theme'
 import { XRAY_EVENT } from '../features/xray'
@@ -40,6 +41,7 @@ const connect = (bus: SceneBus) => {
     bus.camera.t = lockCentre > 0 ? clamp01(y / lockCentre) : 1
     bus.camera.pastLockPx = Math.max(0, y - lockCentre)
     bus.scatter = clamp01(y / (intro.offsetHeight * 0.9))
+    bus.emit('scroll')
   }
   onScroll()
   listen(window, 'scroll', onScroll, { passive: true })
@@ -99,6 +101,11 @@ const connect = (bus: SceneBus) => {
   })
   listen(window, BOOT_DONE_EVENT as keyof WindowEventMap, () => {
     bus.assemble = true
+  })
+  bus.paused = readPaused()
+  listen(window, PAUSE_EVENT as keyof WindowEventMap, (event) => {
+    bus.paused = (event as CustomEvent<boolean>).detail
+    bus.emit('visibility')
   })
   listen(window, XRAY_EVENT as keyof WindowEventMap, (event) => {
     bus.xray = (event as CustomEvent<boolean>).detail ? 1 : 0
@@ -172,6 +179,10 @@ export function SceneHost() {
         sceneBus.lost = true
         sceneBus.emit('visibility')
         document.documentElement.dataset.scene = 'lost'
+      }}
+      onUnavailable={() => {
+        sceneBus.lost = true
+        document.documentElement.dataset.scene = 'off'
       }}
     />,
     document.body,

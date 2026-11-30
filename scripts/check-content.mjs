@@ -28,7 +28,8 @@ assert(
   !/https:\/\/github\.com\/rangerdgreate\/(?:cyberscan|it-business-solutions|WebGuard-Capstone)/i.test(source),
   'Private repositories must not be linked',
 )
-assert(!/linkedin\.com|href="#"/.test(source), 'Unsupported or placeholder link')
+assert(!/href="#"/.test(source), 'Placeholder link')
+assert(!/linkedin\.com\/(?!in\/)/.test(source), 'LinkedIn links must point to a profile (linkedin.com/in/...)')
 
 // Resume: downloads only appear once a real PDF exists
 for (const file of ['src/components/ResumeButton.tsx', 'src/sections/ResumeSummary.tsx'])

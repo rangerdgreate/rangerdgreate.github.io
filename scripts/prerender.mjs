@@ -10,7 +10,16 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 const dist = resolve(root, 'dist')
 const ssrEntry = resolve(root, 'dist-ssr/entry-server.js')
 
-const template = readFileSync(resolve(dist, 'index.html'), 'utf8')
+const builtTemplate = readFileSync(resolve(dist, 'index.html'), 'utf8')
+
+// Inline the stylesheet: on a slow phone network the separate CSS request is a full extra round
+// trip before anything can paint. The <style> block is allowed by its SHA-256 in style-src.
+const stylesheetTag = builtTemplate.match(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/)
+if (!stylesheetTag) throw new Error('No stylesheet link found in dist/index.html')
+const css = readFileSync(resolve(dist, `.${stylesheetTag[1]}`), 'utf8')
+if (css.includes('</style')) throw new Error('Stylesheet cannot be inlined safely')
+const styleHash = `'sha256-${createHash('sha256').update(css, 'utf8').digest('base64')}'`
+const template = builtTemplate.replace(stylesheetTag[0], () => `<style>${css}</style>`)
 const { render, prerenderPaths } = await import(pathToFileURL(ssrEntry).href)
 
 const inlineScripts = [...template.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1])
@@ -22,7 +31,7 @@ const scriptHashes = inlineScripts.map(
 const csp = [
   "default-src 'self'",
   `script-src 'self' ${scriptHashes.join(' ')}`.trim(),
-  "style-src 'self'",
+  `style-src 'self' ${styleHash}`,
   "img-src 'self' data: blob:",
   "font-src 'self'",
   "connect-src 'self'",

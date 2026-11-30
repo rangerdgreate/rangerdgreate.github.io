@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { skipBoot } from './helpers'
 
 const ROUTES = ['/', '/work/cyberscan/', '/work/shopora/', '/404.html']
 
@@ -53,4 +54,29 @@ test('security.txt is published', async ({ request }) => {
   expect(body).toContain('Contact: mailto:wagayenranger@gmail.com')
   expect(body).toMatch(/Expires: \d{4}-\d{2}-\d{2}T/)
   expect(body).toContain('Canonical: https://rangerdgreate.github.io/.well-known/security.txt')
+})
+
+test('the page never contacts another origin, even with motion and the 3D scene on', async ({ page, baseURL }) => {
+  const origin = new URL(baseURL!).origin
+  const foreign: string[] = []
+  let sceneLoaded = false
+  page.on('request', (request) => {
+    const url = request.url()
+    if (/\/assets\/Stage-[\w-]+\.js$/.test(url)) sceneLoaded = true
+    if (url.startsWith('data:') || url.startsWith('blob:')) return
+    if (new URL(url).origin !== origin) foreign.push(url)
+  })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await skipBoot(page)
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+  for (let step = 0; step < 12; step++) {
+    await page.mouse.wheel(0, 900)
+    await page.waitForTimeout(150)
+  }
+  await page.waitForLoadState('networkidle')
+  await page.goto('/work/cyberscan/')
+  await page.waitForLoadState('networkidle')
+  expect(sceneLoaded, 'the 3D scene loaded, so its requests were covered').toBe(true)
+  expect(foreign).toEqual([])
 })

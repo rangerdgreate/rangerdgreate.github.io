@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { nav } from '../data/profile'
 import type { NavId } from '../data/profile'
+import { PauseToggle } from './PauseToggle'
 import { ResumeButton } from './ResumeButton'
 import { ThemeToggle } from './ThemeToggle'
 import { XrayToggle } from './XrayControls'
@@ -99,6 +100,7 @@ export function SiteHeader({ linkBase }: { linkBase: '' | '/' }) {
             ))}
           </ul>
           <div className="main-nav__tools">
+            <PauseToggle />
             <XrayToggle />
             <ResumeButton />
           </div>

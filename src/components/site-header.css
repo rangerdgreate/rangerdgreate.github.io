@@ -83,6 +83,25 @@
   color: var(--text);
 }
 
+.pause-toggle {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.pause-toggle:hover,
+.pause-toggle[aria-pressed='true'] {
+  border-color: var(--blue);
+  color: var(--text);
+}
+
 .resume-button {
   min-height: 2.25rem;
   padding-block: 0.35rem;

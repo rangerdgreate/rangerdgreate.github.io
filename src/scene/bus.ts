@@ -8,6 +8,7 @@ export type SceneEvent =
   | 'ready'
   | 'theme'
   | 'visibility'
+  | 'scroll'
 
 /**
  * Plain mutable state shared by the page (main bundle) and the WebGL scene (lazy chunk).
@@ -32,6 +33,8 @@ export type SceneBus = {
   quality: QualityLevel | null
   /** The WebGL context was lost; stop rendering and show posters. */
   lost: boolean
+  /** "Pause animations" is on: render only when the page scrolls. */
+  paused: boolean
   on: (event: SceneEvent, listener: () => void) => () => void
   emit: (event: SceneEvent) => void
 }
@@ -50,6 +53,7 @@ export const createSceneBus = (theme: Theme, assemble: boolean): SceneBus => {
     redTeam: 0,
     quality: null,
     lost: false,
+    paused: false,
     on: (event, listener) => {
       const set = listeners.get(event) ?? new Set()
       set.add(listener)
