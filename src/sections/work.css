@@ -1,0 +1,285 @@
+.work .marker {
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+/* ---------- CyberScan film poster ---------- */
+
+.poster {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+  padding-bottom: clamp(3rem, 7vw, 5rem);
+  border-bottom: 1px solid var(--line);
+}
+
+@media (min-width: 960px) {
+  .poster {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas:
+      'title title'
+      'copy layers';
+    row-gap: 2rem;
+  }
+
+  .poster__title {
+    grid-area: title;
+  }
+
+  .poster__copy {
+    grid-area: copy;
+  }
+
+  .poster__layers {
+    grid-area: layers;
+  }
+}
+
+.poster__copy {
+  display: grid;
+  gap: 1.2rem;
+}
+
+.poster__title {
+  font-size: clamp(2.25rem, 12vw, 11rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+}
+
+.poster__meta {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--step-0);
+}
+
+.poster__summary {
+  max-width: var(--measure);
+  margin: 0;
+  font-size: var(--step-1);
+  line-height: 1.55;
+}
+
+.poster__note {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+/* The four layers. Phase 4 explodes these in 3D on scroll; here they sit as a flat stack. */
+.poster__layers {
+  display: grid;
+  gap: 0.6rem;
+  list-style: none;
+}
+
+.layer {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+}
+
+.layer__index {
+  grid-row: span 2;
+  color: var(--blue);
+}
+
+.layer__name {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.layer__detail {
+  color: var(--body);
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+
+/* ---------- project cards ---------- */
+
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  margin-top: clamp(3rem, 7vw, 5rem);
+  list-style: none;
+}
+
+@media (min-width: 900px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.cards > li {
+  display: grid;
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 70%, transparent), transparent 70%);
+}
+
+.project-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+
+.project-card__title {
+  font-size: var(--step-2);
+}
+
+.project-card__role {
+  margin: 0;
+  color: var(--muted);
+}
+
+.project-card__summary {
+  margin: 0;
+}
+
+.project-card__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.project-card .project-links {
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.project-card--attack {
+  border-color: color-mix(in srgb, var(--red) 55%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--red) 9%, transparent), transparent 75%);
+}
+
+.project-card__tagline {
+  margin: 0;
+  color: var(--red);
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.project-card--attack .btn--solid {
+  border-color: var(--red);
+  background: var(--red);
+}
+
+.project-card--attack .btn--solid:hover {
+  border-color: var(--text);
+  background: var(--text);
+}
+
+/* shared bits */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.badge--public {
+  border-color: color-mix(in srgb, var(--teal) 60%, transparent);
+  color: var(--teal);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+}
+
+.tags li {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--line);
+  color: var(--body);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* ---------- also in the lab ---------- */
+
+.lab {
+  margin-top: clamp(3rem, 7vw, 5rem);
+}
+
+.lab__title {
+  margin-bottom: 1rem;
+}
+
+.lab__list {
+  display: grid;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 900px) {
+  .lab__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+}
+
+.lab__item {
+  display: grid;
+  gap: 0.6rem;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.lab__item p {
+  margin: 0;
+}
+
+.lab__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+
+.lab__head h4 {
+  font-size: var(--step-1);
+}
+
+.lab__note {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+@media print {
+  .work {
+    display: none !important;
+  }
+}

@@ -1,0 +1,223 @@
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+
+.site-header__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: var(--header-h);
+  width: min(100% - 2 * var(--gutter), 90rem);
+  margin-inline: auto;
+}
+
+.brand {
+  margin-right: auto;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.main-nav__links {
+  display: flex;
+  gap: clamp(0.75rem, 2vw, 1.75rem);
+  list-style: none;
+}
+
+.main-nav__links a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding-block: 0.4rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  text-decoration: none;
+  background: linear-gradient(var(--blue), var(--blue)) left bottom / 0 1px no-repeat;
+  transition:
+    color var(--d-1) linear,
+    background-size var(--d-2) var(--ease-out);
+}
+
+.main-nav__links a:hover,
+.main-nav__links a[aria-current='location'] {
+  color: var(--text);
+  background-size: 100% 1px;
+}
+
+.main-nav__links .roman {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+.main-nav__tools {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.xray-hint {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.resume-button {
+  min-height: 2.25rem;
+  padding-block: 0.35rem;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.theme-toggle:hover {
+  border-color: var(--blue);
+}
+
+.theme-toggle__icon {
+  color: var(--blue);
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.menu-toggle {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  .main-nav {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-left: 1rem;
+  }
+}
+
+@media (max-width: 999.98px) {
+  .main-nav {
+    display: none;
+    position: absolute;
+    inset: var(--header-h) 0 auto;
+    padding: 1.25rem var(--gutter) 1.75rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .main-nav.is-open {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .main-nav__links {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .main-nav__links a {
+    min-height: 2.75rem;
+    align-items: center;
+    font-size: var(--step-0);
+  }
+
+  .main-nav__tools {
+    justify-content: space-between;
+  }
+
+  .menu-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .menu-toggle__bars,
+  .menu-toggle__bars::before,
+  .menu-toggle__bars::after {
+    display: block;
+    width: 1.1rem;
+    height: 1px;
+    background: var(--text);
+    transition:
+      transform var(--d-2) var(--ease-out),
+      background-color var(--d-1) linear;
+  }
+
+  .menu-toggle__bars {
+    position: relative;
+  }
+
+  .menu-toggle__bars::before,
+  .menu-toggle__bars::after {
+    content: '';
+    position: absolute;
+    left: 0;
+  }
+
+  .menu-toggle__bars::before {
+    transform: translateY(-5px);
+  }
+
+  .menu-toggle__bars::after {
+    transform: translateY(5px);
+  }
+
+  .menu-toggle[aria-expanded='true'] .menu-toggle__bars {
+    background: transparent;
+  }
+
+  .menu-toggle[aria-expanded='true'] .menu-toggle__bars::before {
+    transform: rotate(45deg);
+  }
+
+  .menu-toggle[aria-expanded='true'] .menu-toggle__bars::after {
+    transform: rotate(-45deg);
+  }
+}
+
+@media (max-width: 420px) {
+  .theme-toggle__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+}
+
+@media print {
+  .site-header {
+    display: none !important;
+  }
+}

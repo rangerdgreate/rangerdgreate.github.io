@@ -1,0 +1,182 @@
+.demos__title {
+  font-size: var(--step-3);
+}
+
+.demos__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+@media (min-width: 960px) {
+  .demos__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+.demo {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+}
+
+.demo__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.demo__head h3 {
+  font-size: var(--step-1);
+}
+
+.demo__intro {
+  margin: 0;
+}
+
+/* ---------- before / after ---------- */
+
+.before-after {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 15rem;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.before-after__site {
+  display: grid;
+  padding: 1rem;
+  background: var(--bg);
+}
+
+.mock-site {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+}
+
+.mock-site > span {
+  display: block;
+  height: 0.6rem;
+  background: var(--line);
+}
+
+.mock-site__bar {
+  height: 0.9rem !important;
+}
+
+.mock-site__hero {
+  height: 4.5rem !important;
+  background: linear-gradient(135deg, var(--line), var(--line-strong)) !important;
+}
+
+.mock-site__line--short {
+  width: 60%;
+}
+
+.mock-site__field {
+  width: 80%;
+  height: 1.6rem !important;
+  border: 1px solid var(--line-strong);
+  background: transparent !important;
+}
+
+.before-after__findings {
+  padding: 1rem;
+  border-left: 1px solid var(--blue);
+  background: color-mix(in srgb, var(--blue) 8%, var(--bg));
+}
+
+.before-after__heading {
+  margin: 0 0 0.75rem;
+  color: var(--blue);
+}
+
+.before-after__findings ul {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  font-size: var(--step--1);
+  line-height: 1.4;
+}
+
+.finding {
+  display: grid;
+  grid-template-columns: 4.2rem 1fr;
+  gap: 0.5rem;
+  color: var(--text);
+}
+
+.finding__severity {
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .finding {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+.finding--high .finding__severity {
+  color: var(--red);
+}
+
+.demo__range {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.demo__range input {
+  width: 100%;
+  accent-color: var(--blue);
+}
+
+/* ---------- hack this ---------- */
+
+.hack-form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.hack-form__field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.hack-form input {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--step-0);
+}
+
+.hack-form input:focus-visible {
+  outline-offset: 1px;
+}
+
+.hack-form .btn {
+  justify-self: start;
+}
+
+.hack-result {
+  min-height: 1.6em;
+  margin: 0;
+}
+
+@media print {
+  .demos {
+    display: none !important;
+  }
+}

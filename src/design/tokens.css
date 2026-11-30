@@ -1,0 +1,71 @@
+/* Design tokens. Dark ("red team") is the default and the no-JS theme.
+   Run `node scripts/contrast.mjs` after changing any colour: every text token
+   must reach 4.5:1 on --bg and --surface in both themes. */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #04060B;
+  --surface: #0A0F1C;
+  --glow: #0E1A3A;
+  --text: #DCE6F7;
+  --body: #B4C3DC;
+  --muted: #8EA0BF;
+  --line: #22314F;
+  --line-strong: #34476F;
+  --blue: #5B8CFF;
+  --red: #FF4D5E;
+  --teal: #3FE0D0;
+  /* The dark-steel band stays at #66707f (3.9:1 on --bg) so large chrome titles keep ≥ 3:1 everywhere. */
+  --chrome: linear-gradient(180deg, #ffffff 0%, #dfe5ee 30%, #66707f 58%, #c9d1dc 82%, #eef2f7 100%);
+  --chrome-edge: rgba(220, 230, 247, 0.55);
+  --scrim: rgba(4, 6, 11, 0.72);
+  --header-bg: rgba(4, 6, 11, 0.78);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #F3F1EC;
+  --surface: #E9E6DF;
+  --glow: #DCE3F0;
+  --text: #11141A;
+  --body: #2E3A52;
+  --muted: #4A5670;
+  --line: #C9C4B8;
+  --line-strong: #A39D90;
+  --blue: #2A52C9;
+  --red: #B01C30;
+  --teal: #086A63;
+  /* Brushed steel: darker and flatter than the night chrome so it reads on cream. */
+  --chrome: linear-gradient(180deg, #5d6676 0%, #2b313c 38%, #11141A 60%, #3a4250 100%);
+  --chrome-edge: rgba(17, 20, 26, 0.35);
+  --scrim: rgba(243, 241, 236, 0.8);
+  --header-bg: rgba(243, 241, 236, 0.86);
+}
+
+:root {
+  --font-display: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  /* Type scale (perfect fourth, 17px base) */
+  --step--1: 0.8125rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.25rem;
+  --step-2: 1.6875rem;
+  --step-3: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  --step-4: clamp(2.5rem, 1.6rem + 4vw, 4.75rem);
+  --step-5: clamp(3rem, 1.2rem + 7.5vw, 8.5rem);
+
+  /* Motion tokens from the brief */
+  --d-1: 150ms;
+  --d-2: 300ms;
+  --d-3: 600ms;
+  --d-4: 1200ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* expo.out */
+  --ease-cam: cubic-bezier(0.45, 0, 0.55, 1); /* power2.inOut */
+
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --measure: 64ch;
+  --header-h: 4rem;
+  --radius: 2px;
+}

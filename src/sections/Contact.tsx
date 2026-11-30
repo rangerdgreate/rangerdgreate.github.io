@@ -1,82 +1,76 @@
-import { ArrowUpRight, Copy, Check, Github, Mail, Sparkles } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { Decrypt } from '../components/Decrypt'
+import { Placeholder } from '../components/RichText'
 import { profile } from '../data/profile'
+import './contact.css'
+
+// Stand-in signature stroke. Replace with a traced SVG of the real signature (see README).
+const SIGNATURE_PATH =
+  'M14 62 C22 30 40 16 46 30 C52 44 30 66 24 58 C40 48 58 40 64 56 C68 66 76 50 86 52 C94 54 96 64 106 58 ' +
+  'C114 52 118 44 126 54 C132 62 140 50 150 48 C160 46 162 66 172 58 C182 50 188 58 198 54 C206 51 214 46 222 50 ' +
+  'M34 80 C96 72 170 68 246 60'
 
 export function Contact() {
-  const [copyStatus, setCopyStatus] = useState('')
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  useEffect(() => () => clearTimeout(timer.current), [])
+  const [status, setStatus] = useState('')
+  const timer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(profile.email)
-      setCopyStatus('Email copied')
+      setStatus('Email copied')
     } catch {
-      setCopyStatus('Could not copy. Select the email address to copy it.')
+      setStatus('Could not copy. Select the email address to copy it.')
     }
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => setCopyStatus(''), 5000)
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => setStatus(''), 5000)
   }
+
   return (
-    <section
-      id="contact"
-      className="section contact-section section-anchor"
-      aria-labelledby="contact-title"
-    >
-      <div className="container">
-        <div className="contact-panel summoning-altar" data-reveal>
-          <div className="altar-crest-bar" aria-hidden="true">
-            <span className="altar-rune-wing" />
-            <span className="altar-crest-title">
-              <Sparkles size={13} /> STARLIT SUMMONING ALTAR
+    <section id="contact" className="section contact" aria-labelledby="contact-title">
+      <div className="wrap contact__inner">
+        <p className="marker contact__marker">
+          <span className="roman" aria-hidden="true">
+            V
+          </span>
+          <span>
+            <span aria-hidden="true">· </span>Contact
+          </span>
+        </p>
+        <Decrypt as="h2" id="contact-title" className="contact__title chrome-text" text="Let’s Collaborate." />
+        <p className="lede contact__lede">
+          Questions about my work, or an idea to build together? Email is the fastest way to reach me.
+        </p>
+        <ul className="chips" aria-label="Contact options">
+          <li className="chips__item">
+            <a className="chip" href={`mailto:${profile.email}`}>
+              <span className="chip__kind mono">email</span>
+              {profile.email}
+            </a>
+            <button type="button" className="chip chip--action" onClick={copyEmail}>
+              Copy email address
+            </button>
+          </li>
+          <li className="chips__item">
+            <a className="chip" href={profile.github} target="_blank" rel="noopener noreferrer">
+              <span className="chip__kind mono">GitHub</span>
+              {profile.handle}
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </li>
+          <li className="chips__item">
+            <span className="chip chip--placeholder">
+              <span className="chip__kind mono">LinkedIn</span>
+              <Placeholder>LinkedIn URL</Placeholder>
             </span>
-            <span className="altar-rune-wing" />
-          </div>
-          <div className="contact-body">
-            <div className="contact-glow" aria-hidden="true" />
-            <div className="eyebrow" aria-hidden="true">
-              <span>❖ REALM VI — CONTACT</span>
-              <span className="eyebrow-sub">Let’s connect</span>
-            </div>
-            <span className="availability contact-availability">
-              <span className="status-dot" /> Open to OJT opportunities
-            </span>
-            <h2 id="contact-title">
-              Good things start with
-              <br />
-              <span className="text-accent">a conversation.</span>
-            </h2>
-            <p>
-              I’m currently seeking On-the-Job Training opportunities where I can apply my technical
-              knowledge, learn from experienced IT professionals, and contribute to meaningful
-              projects.
-            </p>
-            <div className="contact-actions">
-              <a
-                className="button button-primary"
-                href={`mailto:${profile.email}?subject=OJT%20Opportunity`}
-              >
-                <Mail size={18} /> Say Hello <ArrowUpRight size={17} />
-              </a>
-              <a
-                className="button button-secondary"
-                href={profile.github}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Github size={18} /> Connect on GitHub <ArrowUpRight size={17} />
-              </a>
-            </div>
-            <div className="contact-email">
-              <a href={`mailto:${profile.email}`}>{profile.email}</a>
-              <button className="icon-button" onClick={copyEmail} aria-label="Copy email address">
-                {copyStatus === 'Email copied' ? <Check size={15} /> : <Copy size={15} />}
-              </button>
-            </div>
-            <span className="copy-status" role="status">
-              {copyStatus}
-            </span>
-          </div>
-        </div>
+          </li>
+        </ul>
+        <p className="copy-status mono" role="status">
+          {status}
+        </p>
+        <svg className="signature" viewBox="0 0 260 96" aria-hidden="true" focusable="false">
+          <path d={SIGNATURE_PATH} pathLength={1} />
+        </svg>
       </div>
     </section>
   )

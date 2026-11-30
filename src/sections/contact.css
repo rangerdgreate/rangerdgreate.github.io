@@ -1,0 +1,105 @@
+.contact {
+  padding-bottom: clamp(4rem, 8vw, 6rem);
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+.contact__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 1.4rem;
+}
+
+.contact__marker {
+  justify-content: center;
+}
+
+.contact__marker::after {
+  display: none;
+}
+
+.contact__title {
+  font-size: clamp(2rem, 9vw, 8rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.contact__lede {
+  margin: 0;
+}
+
+/* Chips sit in a row here; Phase 5 sets them on a slow orbit. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  list-style: none;
+}
+
+.chips__item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--step--1);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a.chip:hover,
+.chip--action:hover {
+  border-color: var(--blue);
+}
+
+.chip__kind {
+  color: var(--blue);
+  font-size: 0.72rem;
+}
+
+.chip--action {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.chip--placeholder {
+  border-style: dashed;
+}
+
+.copy-status {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--teal);
+}
+
+.signature {
+  width: min(18rem, 70vw);
+  margin-top: 1.5rem;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+
+@media print {
+  .contact {
+    display: none !important;
+  }
+}
